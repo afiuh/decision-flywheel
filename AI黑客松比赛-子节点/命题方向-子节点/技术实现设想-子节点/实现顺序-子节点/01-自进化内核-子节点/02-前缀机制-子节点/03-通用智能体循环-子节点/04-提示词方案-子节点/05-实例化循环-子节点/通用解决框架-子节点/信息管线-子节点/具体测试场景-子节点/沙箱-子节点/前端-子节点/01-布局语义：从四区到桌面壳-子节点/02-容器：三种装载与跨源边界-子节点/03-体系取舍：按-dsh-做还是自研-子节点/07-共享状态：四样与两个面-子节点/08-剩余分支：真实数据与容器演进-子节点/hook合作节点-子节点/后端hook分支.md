@@ -195,3 +195,11 @@ SSE：57 个 delta 帧（text 逐块："你好"、"。"…）+ 2 个 append 帧�
 - **自动任务**固定在主会话（进程启动的第一个会话），不受新会话影响；
 - **实测**：新建会话后 sessions 两项（旧的 active:false）、新会话 chat.<id> 独立快照、bash 事件只进新会话 journal（旧会话无 journal），互不串。
 
+
+## 模块 5 整理（2026-12-06）：职责归位
+
+- **instance-manager**（`app/src/instance-manager.ts`）：注册表/端口/生命周期唯一入口——端口沿用固定值（重启不漂移）、`reconcile()` 校正死进程记录、register/unregister 统一收口；
+- **conversation-store**（`app/src/conversation-store.ts`）：会话事件日志模块（append/按 seq 去重/loadSeed；只增不减，压缩只改 surface）；
+- launcher 只接线（启动 + 通道 + 登记）；测试环境实例重启后开始自动写会话日志。
+- 教训：之前"端口分配（三套规则叠加）+ 注册表健康（手工校正）+ 持久化（内联 launcher）"散放，导致端口错位与死记录误导——现已收进两个模块。
+
