@@ -19,7 +19,7 @@ export function TopBar({ nodes, activeId, onSelect, rename }: {
   return (
     <header className="top run-bar">
       <div className="top-tabs">
-        {nodes.map(node => (
+        {nodes.filter(node => node.kind === 'group').map(node => (
           <div key={node.id} className="top-tab-row">
             {editing === node.id
               ? <NameEditor name={node.name} onCommit={value => { rename(node.id, value); setEditing(null) }} onCancel={() => setEditing(null)} />
