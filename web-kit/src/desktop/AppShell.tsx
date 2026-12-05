@@ -3,7 +3,7 @@ import { createDesktop, reduce, windowsOf } from './state.ts'
 import { loadDesktop, saveDesktop } from './persist.ts'
 import { clearMounts } from './mounts.ts'
 import { setWorkContext } from './context.ts'
-import { useIndexTree } from './index-store.ts'
+import { findNode, useIndexTree } from './index-store.ts'
 import type { IndexNode } from './index-store.ts'
 import { useFrame } from './frame.ts'
 import { TilingWorkspace } from './TilingWorkspace.tsx'
@@ -153,11 +153,6 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [state.focus])
 
-  const newChat = useCallback(async (node: IndexNode) => {
-    const base = node.instance ?? 'http://127.0.0.1:7350'
-    await newChatAt(base)
-  }, [newChatAt])
-
   const wsIds = state.workspaces.map(ws => ws.id).sort((a, b) => a - b)
   const counts = new Map<number, number>(state.workspaces.map(ws => [ws.id, windowsOf(ws.tree).length + state.windows.filter(w => w.floating !== undefined && w.workspace === ws.id).length]))
 
@@ -173,7 +168,18 @@ export function AppShell() {
       <TopBar nodes={tree.nodes} activeId={topId} onSelect={setTopId} rename={tree.rename} />
       <div className="frame-splitter horizontal" onPointerDown={frame.startTopDrag} title="拖动调整上栏高度" />
       <div className="desk-body">
-        <Sidebar root={root} api={tree} onOpen={openItem} onNewChat={node => { void newChat(node) }} instances={instances} sessionsByInstance={sessionsByInstance} onNewChatAt={base => { void newChatAt(base) }} onOpenChat={openChat} chatMeta={chatMeta} />
+        <Sidebar
+          tree={tree.nodes}
+          topId={topId}
+          runtime={{ instances, sessionsByInstance, chatMeta }}
+          onOpen={nodeId => { const node = findNode(tree.nodes, nodeId); if (node !== null) openItem(node) }}
+          onOpenChat={openChat}
+          onNewChatAt={base => { void newChatAt(base) }}
+          onRename={(id, name) => tree.rename(id, name)}
+          onAddGroup={id => tree.addGroup(id)}
+          onRemove={id => tree.remove(id)}
+          onMove={(id, target) => tree.move(id, target)}
+        />
         <div className="frame-splitter vertical" onPointerDown={frame.startSideDrag} title="拖动调整左栏宽度" />
         {state.workspaces.map(ws => (
           <TilingWorkspace

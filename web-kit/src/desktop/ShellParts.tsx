@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ContextBar } from './ContextView.tsx'
-import { findNode } from './index-store.ts'
-import type { IndexNode, IndexTreeApi } from './index-store.ts'
-import type { InstanceEntry } from './instances-channel.ts'
-import type { SessionInfo } from './chat-channel.ts'
-import type { ChatMeta } from './chat-meta.ts'
+import { buildIndexView } from './index-view.ts'
+import type { ViewRow } from './index-view.ts'
+import type { IndexNode } from './index-store.ts'
+import type { RuntimeData } from './index-view.ts'
 
 /* ---------- 上栏：盘（索引顶层组，可重命名）+ 运行状态 ---------- */
 
@@ -43,58 +42,59 @@ export function TopBar({ nodes, activeId, onSelect, rename }: {
   )
 }
 
-/* ---------- 左栏：可编辑的索引树 + 底部操作栏 ---------- */
+/* ---------- 左栏：索引视图行（只渲染，不读运行数据）+ 底部操作栏 ---------- */
 
-export function Sidebar({ root, api, onOpen, onNewChat, instances, sessionsByInstance, onNewChatAt, onOpenChat, chatMeta }: {
-  readonly root: IndexNode | null
-  readonly api: IndexTreeApi
-  readonly onOpen: (node: IndexNode) => void
-  readonly onNewChat?: (node: IndexNode) => void
-  readonly instances?: readonly InstanceEntry[]
-  readonly sessionsByInstance?: Record<string, readonly SessionInfo[]>
-  readonly onNewChatAt?: (base: string) => void
-  readonly onOpenChat?: (base: string, sessionId: string) => void
-  readonly chatMeta?: { metas: Record<string, ChatMeta>; abandoned: ReadonlySet<string> }
-}) {
+interface SidebarProps {
+  readonly tree: readonly IndexNode[]
+  readonly topId: string | null
+  readonly runtime: RuntimeData
+  readonly onOpen: (nodeId: string) => void
+  readonly onOpenChat: (base: string, sessionId: string) => void
+  readonly onNewChatAt: (base: string) => void
+  readonly onRename: (nodeId: string, name: string) => void
+  readonly onAddGroup: (nodeId: string) => void
+  readonly onRemove: (nodeId: string) => void
+  readonly onMove: (nodeId: string, targetGroupId: string | null) => void
+}
+
+export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt, onRename, onAddGroup, onRemove, onMove }: SidebarProps) {
   const [closed, setClosed] = useState<Set<string>>(() => new Set())
   const [editing, setEditing] = useState<string | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [dragId, setDragId] = useState<string | null>(null)
-  const [dropOn, setDropOn] = useState<string | null>(null)
-
-  const toggleClosed = (id: string): void => {
-    setClosed(prev => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const commitRename = (id: string, name: string): void => {
-    api.rename(id, name)
-    setEditing(null)
-  }
-
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const dragRef = useRef<{ id: string; x: number; y: number } | null>(null)
   const dragIdRef = useRef<string | null>(null)
   const suppressClick = useRef(false)
 
-  const startDrag = (event: React.PointerEvent, node: IndexNode): void => {
+  const rows = useMemo(() => buildIndexView(tree, topId, closed, runtime), [tree, topId, closed, runtime])
+
+  const toggle = (key: string): void => {
+    setClosed(prev => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const commitRename = (nodeId: string, name: string): void => {
+    onRename(nodeId, name)
+    setEditing(null)
+  }
+
+  const startDrag = (event: React.PointerEvent, nodeId: string): void => {
     if (event.button !== 0) return
     suppressClick.current = false
-    dragRef.current = { id: node.id, x: event.clientX, y: event.clientY }
+    dragRef.current = { id: nodeId, x: event.clientX, y: event.clientY }
     const move = (ev: PointerEvent): void => {
       const pending = dragRef.current
       if (pending === null) return
       if (dragIdRef.current === null) {
         if (Math.hypot(ev.clientX - pending.x, ev.clientY - pending.y) < 8) return
         dragIdRef.current = pending.id
-        setDragId(pending.id)
       }
       const el = document.elementFromPoint(ev.clientX, ev.clientY)
-      const row = el?.closest?.('.tree-row[data-group-id]')
-      setDropOn(row?.getAttribute('data-group-id') ?? null)
+      const target = el?.closest?.('.tree-row[data-group-id]')?.getAttribute('data-group-id') ?? null
+      setDropTarget(target)
     }
     const up = (ev: PointerEvent): void => {
       window.removeEventListener('pointermove', move)
@@ -103,171 +103,117 @@ export function Sidebar({ root, api, onOpen, onNewChat, instances, sessionsByIns
       if (id !== null) {
         suppressClick.current = true
         const el = document.elementFromPoint(ev.clientX, ev.clientY)
-        const row = el?.closest?.('.tree-row[data-group-id]')
-        const target = row?.getAttribute('data-group-id') ?? null
-        if (target !== null && target !== id) api.move(id, target)
-        else if (target === null && root !== null) api.move(id, root.id)
+        const target = el?.closest?.('.tree-row[data-group-id]')?.getAttribute('data-group-id') ?? null
+        if (target !== id) onMove(id, target)
         setTimeout(() => { suppressClick.current = false }, 0)
       }
       dragRef.current = null
       dragIdRef.current = null
       setDragId(null)
-      setDropOn(null)
+      setDropTarget(null)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
 
-  const selected = selectedId === null ? null : findNode(root?.children ?? [], selectedId)
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
 
-  const renderDynamicInstances = (depth: number): ReactNode => {
-    const list = instances ?? []
-    if (list.length === 0) {
-      return <p className="tree-empty" style={{ paddingLeft: 22 + depth * 14 }}>还没有实例（启动实例后自动出现）</p>
-    }
-    const fmt = (at: number): string => {
-      const date = new Date(at)
-      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-    }
-    return (
-      <>
-        {list.map(instance => {
-          const base = `http://127.0.0.1:${String(instance.port)}`
-          const online = instance.status === 'running' || instance.status === 'online'
-          const sessions = sessionsByInstance?.[base] ?? []
-          const instanceKey = `inst:${base}`
-          const instanceClosed = closed.has(instanceKey)
-          return (
-            <div key={instanceKey}>
-              <div className="tree-row dyn-instance" style={{ paddingLeft: 8 + depth * 14 }} onClick={() => toggleClosed(instanceKey)}>
-                <button className="tree-group-head" title={`${instance.name}（端口 ${String(instance.port)}）`} onClick={event => { event.stopPropagation(); toggleClosed(instanceKey) }}>
-                  <span className={`caret ${instanceClosed ? 'closed' : ''}`}>▾</span>
-                  <span className={`dyn-dot ${online ? 'on' : ''}`} />
-                  <span>{instance.name}</span>
-                </button>
-                <button
-                  className="tree-new"
-                  title="在该实例上新建对话"
-                  onClick={event => { event.stopPropagation(); onNewChatAt?.(base) }}
-                >＋</button>
-              </div>
-              {!instanceClosed && sessions.length === 0 && online && (
-                <p className="tree-empty" style={{ paddingLeft: 22 + (depth + 1) * 14 }}>（无会话，点 ＋ 新建）</p>
-              )}
-              {!instanceClosed && sessions
-                .filter(session => {
-                  const meta = chatMeta?.metas[session.id]
-                  if (chatMeta?.abandoned.has(session.id) === true) return false
-                  return meta?.hasMessages === true || session.active
-                })
-                .map(session => {
-                  const meta = chatMeta?.metas[session.id]
-                  const label = meta?.title ?? fmt(session.createdAt)
-                  return (
-                    <div key={`${base}:${session.id}`} className="tree-row dyn-chat" style={{ paddingLeft: 8 + (depth + 1) * 14 }}>
-                      <button className="tree-item" onClick={() => onOpenChat?.(base, session.id)} title={session.id}>
-                        <span className="tree-item-label">{label}</span>
-                        <span className="tree-item-meta">{session.active ? '当前' : ''}</span>
-                      </button>
-                    </div>
-                  )
-                })}
-            </div>
-          )
-        })}
-      </>
-    )
-  }
+  const selected = rows.find(row => row.key === selectedKey)
+  const selectedNodeId = selected !== undefined && (selected.kind === 'group' || selected.kind === 'file') ? selected.nodeId : null
 
-  const renderNode = (node: IndexNode, depth: number): ReactNode => {
-    const isEditing = editing === node.id
-    const isFile = node.kind === 'file'
-    const isSelected = selectedId === node.id
-    const rowStyle = { paddingLeft: 8 + depth * 14 }
+  const renderRow = (row: ViewRow): ReactNode => {
+    const indent = { paddingLeft: 8 + row.depth * 14 }
+    const isSelected = selectedKey === row.key
+    const isEditing = editing === row.key
 
-    return (
-      <section key={node.id}>
+    if (row.kind === 'group') {
+      return (
         <div
-          className={`tree-row ${isSelected ? 'on' : ''} ${dropOn === node.id ? 'drop-on' : ''} ${dragId === node.id ? 'dragging' : ''}`}
-          style={rowStyle}
-          data-group-id={node.kind === 'group' ? node.id : undefined}
-          onClick={() => { if (!suppressClick.current) setSelectedId(node.id) }}
-          onPointerDown={event => { if (!isEditing) startDrag(event, node) }}
+          key={row.key}
+          className={`tree-row ${isSelected ? 'on' : ''} ${dropTarget === row.nodeId ? 'drop-on' : ''} ${dragId === row.nodeId ? 'dragging' : ''}`}
+          style={indent}
+          data-group-id={row.nodeId}
+          onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
+          onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}
+          onDoubleClick={() => setEditing(row.key)}
         >
-          {isFile
-            ? (isEditing
-                ? <NameEditor name={node.name} onCommit={value => commitRename(node.id, value)} onCancel={() => setEditing(null)} />
-                : (
-                  <>
-                    <button className="tree-item" onClick={() => { if (!suppressClick.current) onOpen(node) }} title={node.name}>
-                      <span className="tree-item-label">{node.name}</span>
-                    </button>
-                    {node.type === 'chat' && onNewChat !== undefined && (
-                      <button className="tree-new" title="新建对话" onClick={event => { event.stopPropagation(); onNewChat(node) }}>＋</button>
-                    )}
-                  </>
-                ))
+          <button className="tree-group-head" onClick={event => { event.stopPropagation(); setSelectedKey(row.key); toggle(row.key) }}>
+            <span className={`caret ${row.closed ? 'closed' : ''}`}>▾</span>
+            <FolderIcon />
+            {isEditing
+              ? <NameEditor name={row.label} onCommit={value => commitRename(row.nodeId, value)} onCancel={() => setEditing(null)} />
+              : <span>{row.label}</span>}
+          </button>
+        </div>
+      )
+    }
+
+    if (row.kind === 'file') {
+      return (
+        <div
+          key={row.key}
+          className={`tree-row ${isSelected ? 'on' : ''} ${dragId === row.nodeId ? 'dragging' : ''}`}
+          style={indent}
+          onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
+          onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}
+        >
+          {isEditing
+            ? <NameEditor name={row.label} onCommit={value => commitRename(row.nodeId, value)} onCancel={() => setEditing(null)} />
             : (
-              <button className="tree-group-head" onClick={() => toggleClosed(node.id)} onDoubleClick={() => setEditing(node.id)}>
-                <span className={`caret ${closed.has(node.id) ? 'closed' : ''}`}>▾</span>
-                <FolderIcon />
-                {isEditing
-                  ? <NameEditor name={node.name} onCommit={value => commitRename(node.id, value)} onCancel={() => setEditing(null)} />
-                  : <span>{node.name}</span>}
+              <button className="tree-item" onClick={() => { if (!suppressClick.current) onOpen(row.nodeId) }} title={row.label}>
+                <span className="tree-item-label">{row.label}</span>
               </button>
             )}
         </div>
+      )
+    }
 
-        {!isFile && !closed.has(node.id) && (
-          <>
-            {node.children.map(child => renderNode(child, depth + 1))}
-            {node.dynamic === 'instances' && renderDynamicInstances(depth + 1)}
-            {node.children.length === 0 && node.dynamic !== 'instances' && (
-              <p className="tree-empty" style={{ paddingLeft: 22 + depth * 14 }}>空组：拖东西进来，或用下方「新建组」</p>
-            )}
-          </>
-        )}
-      </section>
+    if (row.kind === 'instance') {
+      return (
+        <div key={row.key} className="tree-row dyn-instance" style={indent} onClick={() => { if (!suppressClick.current) { setSelectedKey(row.key); toggle(row.key) } }}>
+          <button className="tree-group-head" title={`${row.label}（端口 ${String(row.port)}）`} onClick={event => { event.stopPropagation(); setSelectedKey(row.key); toggle(row.key) }}>
+            <span className={`caret ${row.closed ? 'closed' : ''}`}>▾</span>
+            <span className={`dyn-dot ${row.online ? 'on' : ''}`} />
+            <span>{row.label}</span>
+          </button>
+          <button className="tree-new" title="在该实例上新建对话" onClick={event => { event.stopPropagation(); onNewChatAt(row.base) }}>＋</button>
+        </div>
+      )
+    }
+
+    // session
+    return (
+      <div key={row.key} className={`tree-row dyn-chat ${isSelected ? 'on' : ''}`} style={indent} onClick={() => setSelectedKey(row.key)}>
+        <button className="tree-item" onClick={() => onOpenChat(row.base, row.sessionId)} title={row.sessionId}>
+          <span className="tree-item-label">{row.label}</span>
+          <span className="tree-item-meta">{row.active ? '当前' : ''}</span>
+        </button>
+      </div>
     )
   }
 
   return (
     <aside className="side">
       <div className="side-list">
-        {root === null && <p className="side-empty">还没有顶层组（在上栏新建）</p>}
-        {root !== null && root.children.length === 0 && (
-          <p className="tree-empty">空组：拖东西进来，或用下方「新建组」</p>
-        )}
-        {root?.children.map(child => renderNode(child, 0))}
+        {rows.length === 0 && <p className="side-empty">这个盘下还没有内容</p>}
+        {rows.map(renderRow)}
       </div>
 
       <div className="side-ops">
-        {selected === null
+        {selected === undefined
           ? <span className="side-ops-empty">选中一个索引，操作显示在这里</span>
           : (
             <>
-              <button className="side-op" onClick={() => setEditing(selected.id)}>重命名</button>
-              {selected.kind === 'group' && (
-                <button className="side-op" onClick={() => api.addGroup(selected.id)}>新建组</button>
-              )}
-              {selected.kind === 'file' && selected.type === 'chat' && onNewChat !== undefined && (
-                <button className="side-op" onClick={() => onNewChat(selected)}>新建对话</button>
-              )}
-              {selected.kind === 'group' && (
-                <button className="side-op" onClick={() => { api.remove(selected.id); setSelectedId(null) }}>删除组</button>
-              )}
+              {selected.kind === 'group' && <button className="side-op" onClick={() => setEditing(selected.key)}>重命名</button>}
+              {selected.kind === 'file' && <button className="side-op" onClick={() => setEditing(selected.key)}>重命名</button>}
+              {selected.kind === 'group' && <button className="side-op" onClick={() => onAddGroup(selected.nodeId)}>新建组</button>}
+              {selected.kind === 'instance' && <button className="side-op" onClick={() => onNewChatAt(selected.base)}>新建对话</button>}
+              {selected.kind === 'group' && <button className="side-op" onClick={() => { onRemove(selected.nodeId); setSelectedKey(null) }}>删除组</button>}
             </>
           )}
       </div>
     </aside>
-  )
-}
-
-export function BottomBar({ title }: { readonly title: string }) {
-  return (
-    <footer className="bottom">
-      <span className="bottom-who">{title}</span>
-    </footer>
   )
 }
 

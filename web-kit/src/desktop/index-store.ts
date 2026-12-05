@@ -47,7 +47,7 @@ const cloneTree = (nodes: readonly IndexNode[]): IndexNode[] =>
   nodes.map(node => ({ ...node, children: cloneTree(node.children) }))
 
 function normalizeInstances(nodes: readonly IndexNode[]): IndexNode[] {
-  // 只剥掉旧的「实例」中间组与旧实例项；项目组本身保留，并挂上动态实例标记
+  // 不再有「实例」中间组：剥掉旧的动态组/旧实例项；动态标记保留（按 id 或已有标记，不依赖组名）
   const strip = (list: readonly IndexNode[]): IndexNode[] =>
     list
       .filter(node => node.type !== 'instances' && !(node.dynamic === 'instances' && node.name === '实例'))
@@ -56,7 +56,9 @@ function normalizeInstances(nodes: readonly IndexNode[]): IndexNode[] {
   const mark = (list: readonly IndexNode[]): IndexNode[] =>
     list.map(node => {
       const children = mark(node.children ?? [])
-      if (node.name === '项目') return { ...node, dynamic: 'instances' as const, children }
+      if (node.dynamic === 'instances' || node.id === 'g-project' || node.name === '项目') {
+        return { ...node, dynamic: 'instances' as const, children }
+      }
       const { dynamic: _ignored, ...rest } = node
       return { ...rest, children }
     })
