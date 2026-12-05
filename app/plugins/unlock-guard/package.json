@@ -1,0 +1,11 @@
+{
+  "name": "@aih/unlock-guard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "按事件折叠出的解锁状态判定工具调用",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

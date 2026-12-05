@@ -1,0 +1,11 @@
+{
+  "name": "@aih/toolset-registry",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "把实例工具集注册进 ctx.tools（defineTool + 实现）",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

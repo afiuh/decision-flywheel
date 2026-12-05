@@ -1,0 +1,16 @@
+/* 应用层样式：框架只管布局与交互，占位内容的模样放在这里。 */
+
+.ph { max-width: 680px; }
+.ph h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.ph p { margin: 0 0 8px; color: var(--wb-muted); line-height: 1.7; }
+.ph .ph-list { margin: 12px 0 0; padding-left: 18px; color: var(--wb-muted); }
+.ph .ph-list li { margin: 4px 0; }
+
+.wb-status button {
+  background: transparent;
+  border: 1px solid var(--wb-line);
+  padding: 2px 8px;
+  cursor: pointer;
+  color: var(--wb-muted);
+}
+.wb-status button:hover { border-color: var(--wb-fg); color: var(--wb-fg); }

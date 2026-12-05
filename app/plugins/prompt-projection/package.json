@@ -1,0 +1,11 @@
+{
+  "name": "@aih/prompt-projection",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "把实例三段提示词注册为 system 段",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

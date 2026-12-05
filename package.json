@@ -1,0 +1,16 @@
+{
+  "name": "ai-hackathon-016",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "launcher": "node app/src/launcher.ts"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "koffi",
+      "protobufjs"
+    ]
+  }
+}

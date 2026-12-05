@@ -1,0 +1,11 @@
+{
+  "name": "@aih/instance-loader",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "读取实例目录（prompt/toolsets/order/state/unlock），提供 ctx.aihInstance",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

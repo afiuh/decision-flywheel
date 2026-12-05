@@ -1,0 +1,32 @@
+{
+  "name": "@aih/web-kit",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "四区工作台空壳（面板/分组/索引/操作/并行），内容由调用方提供",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "export:network": "node scripts/export-network.mjs",
+    "scope:styles": "node scripts/scope-styles.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-markdown": "^6.3.0",
+    "@uiw/react-codemirror": "^4.25.0",
+    "@xyflow/react": "^12.12.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.0.0"
+  }
+}

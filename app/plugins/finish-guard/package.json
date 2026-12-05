@@ -1,0 +1,9 @@
+{
+  "name": "@aih/finish-guard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "dsh 侧结束判定：不调网络层不能收尾",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js" }
+}

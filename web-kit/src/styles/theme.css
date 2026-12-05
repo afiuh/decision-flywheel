@@ -1,0 +1,31 @@
+/* 极简黑白：白底黑字，所有视觉值在这里；组件不硬编码颜色。 */
+:root {
+  --bg0: #ffffff;   /* 底 */
+  --bg1: #ffffff;   /* 面板 */
+  --bg2: #fafafa;   /* 窗口底 */
+  --bg3: #f0f0f0;   /* 悬停 */
+  --line: #d0d0d0;
+  --fg: #000000;
+  --muted: #6b6b6b;
+
+  --radius: 0px;    /* 极简：直角；4-12 可圆润 */
+  --gap: 4px;
+
+  --font: system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--bg0);
+  color: var(--fg);
+  font: 13px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #c8c8c8; border-radius: 0; }
+::-webkit-scrollbar-track { background: transparent; }

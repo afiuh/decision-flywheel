@@ -1,0 +1,66 @@
+# 作品 profile 的 patch：整棵树由这里开始（bundle 层为空）
+- insert:
+    - id: logger
+      name: '@deepseek-ai/cordis-plugin-logger-console'
+      config:
+        levels:
+          default: 2
+    - id: timer
+      name: '@deepseek-ai/cordis-plugin-timer'
+    - id: llm
+      name: '@deepseek-ai/dsh-llm'
+    - id: session
+      name: '@deepseek-ai/dsh-session'
+    - id: session-projection
+      name: '@deepseek-ai/dsh-session-projection'
+    - id: system-prompt
+      name: '@deepseek-ai/dsh-system-prompt'
+      config:
+        includeHarnessIdentity: false
+        includeRuntimeContext: false
+        personaPrefix: ''
+        personaSuffix: ''
+    - id: token-meter
+      name: '@deepseek-ai/dsh-token-meter'
+    - id: tools
+      name: '@deepseek-ai/dsh-tools'
+    - id: tool-registry-native
+      name: '@deepseek-ai/dsh-tool-registry-native'
+    - id: agent
+      name: '@deepseek-ai/dsh-agent'
+    - id: deepseek-auth
+      name: '@deepseek-ai/dsh-deepseek-auth'
+    - id: llm-deepseek
+      name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+      config:
+        reasoningEffort: high
+    - id: aih-instance
+      name: '@aih/instance-loader'
+      config:
+        dir: 'app/instances/meta-agent'   # 相对启动目录；可用 AIH_INSTANCE_DIR 覆盖
+    - id: aih-prompt
+      name: '@aih/prompt-projection'
+    - id: aih-tools
+      name: '@aih/toolset-registry'
+    - id: aih-unlock
+      name: '@aih/unlock-guard'
+    - id: aih-finish
+      name: '@aih/finish-guard'
+    - id: aih-prefix
+      name: '@aih/prefix-watch'
+    - id: agent-loop
+      name: '@deepseek-ai/dsh-agent-loop'
+      config:
+        agents: []
+    - id: mcp-manager
+      name: '@deepseek-ai/dsh-mcp-manager'
+      config:
+        servers:
+          dsh-refine:
+            transport: stdio
+            command: node
+            args:
+              - /mnt/data/工作区/项目/构造中/DSH压缩机制/dist/mcp-server.mjs
+            env:
+              DSH_REFINE_BUILD: mcp-split-read
+            enabled: true

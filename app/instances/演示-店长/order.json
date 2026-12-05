@@ -1,0 +1,12 @@
+{
+  "order": [
+    "network-read",
+    "network-write",
+    "general-read",
+    "general-write",
+    "compress",
+    "git",
+    "renderer",
+    "delete"
+  ]
+}

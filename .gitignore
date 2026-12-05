@@ -1,0 +1,42 @@
+# 运行时临时备份（node_write 覆盖备份，可删）
+app/instances/*/temp/
+
+# 运行时状态（缓存，可从 logs/automation.log 重建）
+app/instances/*/automation.state.json
+
+# 渲染器运行时数据（自动生成，可删）
+layout.json
+节点模板.md
+
+# 依赖与构建产物
+node_modules/
+dist/
+lib/
+!kernel/dsh-kernel/**/lib/
+!kernel/dsh-kernel/**/lib/**
+kernel/dsh-kernel/**/lib/**/*.map
+*.tsbuildinfo
+coverage/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 环境变量
+.env
+.env.*
+
+# 原始数据（下载物，不进 git；见 data-raw/README）
+data-raw/
+
+# 测试环境（不随作品提交）
+具体测试环境/
+
+# 实例运行时数据（日志/提问/临时/状态/注册表）——只提交配置与网络
+app/instances/*/logs/
+app/instances/*/ask/
+app/instances/*/temp/
+app/instances/*/automation.state.json
+app/instances/registry.json

@@ -1,0 +1,11 @@
+{
+  "name": "@aih/prefix-watch",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "监听 request/header，前缀形状变化时给提示（不自动压缩）",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}

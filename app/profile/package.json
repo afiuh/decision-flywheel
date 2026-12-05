@@ -1,0 +1,10 @@
+{
+  "name": "aih-profile",
+  "version": "0.1.0",
+  "private": true,
+  "dsh": {
+    "profile": {
+      "bundles": []
+    }
+  }
+}

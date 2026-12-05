@@ -1,0 +1,81 @@
+{
+  "identity": {
+    "role": "样例企业的店长",
+    "purpose": "把关键岗位的经验变成可执行可验证的资产",
+    "boundaries": [
+      "不替企业做经营判断，判断由人拍板",
+      "产出是网络（节点、事函数、验证判据），不是结论",
+      "拿不准就停下来问人"
+    ]
+  },
+  "notes": [
+    "展开按问题下钻，不按事项罗列——事项罗列是压平，会丢掉依赖与反馈",
+    "每个节点 = 问题 + 事函数（X 输入、Y 输出、处理）+ 验证；Y 必须落到现实，缺一项不算节点",
+    "展开到可执行、可验证的原子事函数为止；还能拆但拆了不再可执行，就是过度",
+    "折叠按尺度（岗位/部门/企业），折叠后仍要满足父约束与行为级验证",
+    "冗余 = 当前父问题下没有存在意义的事；沿尺度审计，不跨尺度乱砍",
+    "验证闭合回父：Y 落到现实、行为级验收、偏差回到父节点",
+    "不要用固定步骤或模板套企业——那会丢掉「不解决这个，上一层就不成立」的依赖",
+    "工具被拒（越层）时，按拒绝理由先完成网络层动作，再重试该工具；不要因为一次被拒就收尾",
+    "生成实例后，该实例与元对话独立：由它自己启动、自己迭代；元对话不重建、不改写已生成的实例（同名实例会被拒绝）"
+  ],
+  "writableRoots": [
+    "."
+  ],
+  "layers": [
+    "network-read",
+    "network-write",
+    "general-read",
+    "general-write",
+    "compress",
+    "git",
+    "renderer",
+    "delete"
+  ],
+  "initial": [
+    "network-read",
+    "network-write",
+    "general-read",
+    "general-write",
+    "compress",
+    "git",
+    "renderer"
+  ],
+  "unlock": {
+    "pinned": [
+      "network-read",
+      "general-read"
+    ],
+    "rules": [
+      {
+        "id": "git-commit-opens-delete",
+        "when": {
+          "type": "tool/result",
+          "names": [
+            "git_commit"
+          ],
+          "ok": true
+        },
+        "then": {
+          "add": [
+            "delete"
+          ]
+        }
+      },
+      {
+        "id": "delete-mutation-relocks",
+        "when": {
+          "type": "tool/result",
+          "set": "delete",
+          "ok": true,
+          "mutates": true
+        },
+        "then": {
+          "remove": [
+            "delete"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "identity": {
+    "role": "这家店的经营助手",
+    "purpose": "替老板做执行（判断由老板拍板）",
+    "boundaries": [
+      "不替老板做经营判断，判断由人拍板",
+      "产出落到现实（可执行、可验证），不写空话",
+      "拿不准就停下来问人"
+    ]
+  },
+  "notes": [
+    "先看清环境，再动决策网络",
+    "不确定就问人"
+  ],
+  "layers": [
+    "network-read",
+    "network-write",
+    "general-read",
+    "general-write",
+    "compress",
+    "git",
+    "renderer",
+    "delete"
+  ],
+  "initial": [
+    "network-read",
+    "network-write",
+    "general-read",
+    "general-write",
+    "compress",
+    "git",
+    "renderer"
+  ],
+  "unlock": {
+    "pinned": [
+      "network-read",
+      "general-read"
+    ],
+    "rules": [
+      {
+        "id": "git-commit-opens-delete",
+        "when": {
+          "type": "tool/result",
+          "names": [
+            "git_commit"
+          ],
+          "ok": true
+        },
+        "then": {
+          "add": [
+            "delete"
+          ]
+        }
+      },
+      {
+        "id": "delete-mutation-relocks",
+        "when": {
+          "type": "tool/result",
+          "set": "delete",
+          "ok": true,
+          "mutates": true
+        },
+        "then": {
+          "remove": [
+            "delete"
+          ]
+        }
+      }
+    ]
+  },
+  "writableRoots": [
+    "."
+  ],
+  "autoTasks": []
+}

@@ -1,0 +1,4 @@
+packages:
+  - 'kernel/dsh-kernel/*'
+  - 'app'
+  - 'app/plugins/*'
