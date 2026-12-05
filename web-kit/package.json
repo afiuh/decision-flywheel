@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "四区工作台空壳（面板/分组/索引/操作/并行），内容由调用方提供",
+  "description": "AI 黑客松演示前端：桌面壳（窗口/索引/渲染器），内容由后端通道提供",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
