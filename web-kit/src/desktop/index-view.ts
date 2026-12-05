@@ -72,7 +72,8 @@ export function buildIndexView(
   if (top === undefined) return rows
 
   const walk = (node: IndexNode, depth: number): void => {
-    const isClosed = closed.has(node.id)
+    const groupKey = `g:${node.id}`
+    const isClosed = closed.has(groupKey)
     if (node.kind === 'group') {
       rows.push({ kind: 'group', key: `g:${node.id}`, nodeId: node.id, depth, label: node.name, closed: isClosed, dynamic: node.dynamic === 'instances', empty: node.children.length === 0 })
       if (isClosed) return

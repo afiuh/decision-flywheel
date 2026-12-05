@@ -61,6 +61,7 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
   const [closed, setClosed] = useState<Set<string>>(() => new Set())
   const [editing, setEditing] = useState<string | null>(null)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [moveOpen, setMoveOpen] = useState(false)
   const dragRef = useRef<{ id: string; x: number; y: number } | null>(null)
   const dragIdRef = useRef<string | null>(null)
   const suppressClick = useRef(false)
@@ -209,6 +210,19 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
               {selected.kind === 'file' && <button className="side-op" onClick={() => setEditing(selected.key)}>重命名</button>}
               {selected.kind === 'group' && <button className="side-op" onClick={() => onAddGroup(selected.nodeId)}>新建组</button>}
               {selected.kind === 'instance' && <button className="side-op" onClick={() => onNewChatAt(selected.base)}>新建对话</button>}
+              {(selected.kind === 'group' || selected.kind === 'file') && (
+                <span className="side-op-move">
+                  <button className="side-op" onClick={() => setMoveOpen(v => !v)}>移动到…</button>
+                  {moveOpen && (
+                    <span className="move-menu">
+                      <button className="move-item" onClick={() => { onMove(selected.nodeId, null); setMoveOpen(false) }}>（顶层）</button>
+                      {rows.filter((row): row is Extract<ViewRow, { kind: 'group' }> => row.kind === 'group' && row.nodeId !== selected.nodeId).map(row => (
+                        <button key={row.key} className="move-item" onClick={() => { onMove(selected.nodeId, row.nodeId); setMoveOpen(false) }}>{row.label}</button>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              )}
               {selected.kind === 'group' && <button className="side-op" onClick={() => { onRemove(selected.nodeId); setSelectedKey(null) }}>删除组</button>}
             </>
           )}

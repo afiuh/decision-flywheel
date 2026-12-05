@@ -321,3 +321,9 @@
 .chat-compose-splitter { flex: none; height: 4px; cursor: ns-resize; background: transparent; transition: background .12s; }
 .chat-compose-splitter:hover { background: var(--line); }
 .chat-compose .chat-footer { height: 100%; }
+
+/* 选中项的「移动到…」菜单 */
+.side-op-move { position: relative; display: inline-flex; }
+.move-menu { position: absolute; left: 0; bottom: 100%; margin-bottom: 4px; z-index: 30; display: flex; flex-direction: column; min-width: 120px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); background: var(--bg0); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.move-item { border: 0; background: transparent; text-align: left; padding: 4px 8px; font-size: 11px; color: var(--fg); cursor: pointer; }
+.move-item:hover { background: var(--bg3); }
