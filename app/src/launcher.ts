@@ -3,7 +3,7 @@
  * profile 根 cordis.yml 是空列表，树由同目录的 cordis.patch.yml 组成。
  */
 
-import { writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -98,17 +98,47 @@ if (typeof loadedInstance?.dir !== 'string') {
 }
 // ---- 创建 agent：demo = 跑一轮验证；live = 常驻，等自动任务触发 ----
 if (typeof loadedInstance?.dir === 'string') {
+// 会话事件日志（自研持久化，B 方案）：每会话 logs/conversations/<id>.jsonl；
+// 重启时读回事件作为 seed 重放（不依赖 dsh 内置存储）。
+const conversationDir = join(loadedInstance.dir, 'logs', 'conversations')
+mkdirSync(conversationDir, { recursive: true })
+const conversationFile = (id: string): string => join(conversationDir, `${id}.jsonl`)
+// 每会话最后已落盘的 seq（重启后从日志恢复；用于只增去重）
+const lastSeq = new Map<string, number>()
+function loadSeed(id: string): unknown[] {
+  try {
+    const events = readFileSync(conversationFile(id), 'utf8')
+      .split('\n')
+      .filter(line => line.trim() !== '')
+      .map(line => JSON.parse(line))
+    let maxSeq = -1
+    for (const event of events) {
+      const seq = Number((event as { seq?: unknown })?.seq)
+      if (Number.isFinite(seq) && seq > maxSeq) maxSeq = seq
+    }
+    lastSeq.set(id, maxSeq)
+    return events
+  } catch {
+    return []
+  }
+}
+
 const manager = await createSessionManager({
+  // 固定主会话 id：重启后用同一 id 从持久化存储恢复历史
+  initialId: 'aih-main',
   createAgent: async (id) => {
-    const created = await (ctx.get('agents') as any).create({
-      sessionId: id,
-      agentOptions: { provider: 'deepseek-official', model: 'deepseek-flash' },
-    })
+    const agents = ctx.get('agents') as any
+    const agentOptions = { provider: 'deepseek-official', model: 'deepseek-flash' }
+    // 自研持久化（B）：从会话事件日志读 seed，重放历史（不依赖 dsh 存储）
+    const seed = loadSeed(id)
+    if (seed.length > 0) console.log('[aih][session] 用事件日志恢复会话:', id, `（${String(seed.length)} 条事件）`)
+    const created = await agents.create({ sessionId: id, ...(seed.length > 0 ? { seed } : {}), agentOptions })
     await (ctx.get('aihUnlock') as any)?.ensureSession?.(id)
     return created.agent as { followup(message: unknown): void; cancel(cause: unknown): void }
   },
 })
 console.log('[aih] agent 已创建，session:', manager.active())
+console.log('[aih][debug] sessionPersistence:', (ctx.get('sessionPersistence') as { constructor?: { name?: string } } | undefined)?.constructor?.name ?? 'undefined')
 
 // 默认常驻：启动后监听端口、等命令（跑完就退的一次性演示用 AIH_MODE=demo 显式指定）
 const mode = process.env.AIH_MODE ?? 'live'
@@ -218,6 +248,24 @@ if (mode === 'live') {
     instancesPrint = print
     pipe.broadcast('instances', 'set', { snapshot: true, items })
   }, 2_000)
+  // 自研持久化（只增不减，像 seq 与 surface 的关系）：
+  // - 日志记录全量事件，seq 单调递增；压缩只改 surface（会话视图），日志不裁剪、不覆盖；
+  // - seed 重放不会重复写：按每会话最后 seq 去重（重启后从日志文件恢复 lastSeq）。
+  const unsubscribeLog = ctx.on('session/event', (session, event) => {
+    const id = String((session as { id?: unknown })?.id ?? '')
+    if (id === '') return
+    const seq = Number((event as { seq?: unknown })?.seq)
+    if (Number.isFinite(seq)) {
+      const prev = lastSeq.get(id) ?? -1
+      if (seq <= prev) return
+      lastSeq.set(id, seq)
+    }
+    try {
+      appendFileSync(conversationFile(id), `${JSON.stringify(event)}\n`)
+    } catch (error) {
+      console.error('[aih][log] 会话事件写盘失败：', String((error as Error)?.message ?? error))
+    }
+  })
   const unsubscribeChat = ctx.on('session/event', (session, event) => {
     const id = String((session as { id?: unknown })?.id ?? '')
     if (id === '') return
@@ -275,6 +323,7 @@ if (mode === 'live') {
     const finish = () => {
       autopilot?.stop()
       pipe.stop()
+      if (typeof unsubscribeLog === 'function') unsubscribeLog()
       if (typeof unsubscribeChat === 'function') unsubscribeChat()
       if (typeof unsubscribeSession === 'function') unsubscribeSession()
       if (typeof unsubscribeCompress === 'function') unsubscribeCompress()

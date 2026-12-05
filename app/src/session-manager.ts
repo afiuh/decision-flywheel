@@ -24,6 +24,8 @@ export interface SessionInfo {
 
 export interface SessionManagerOptions {
   createAgent(sessionId: string): Promise<SessionAgent>
+  /** 初始会话 id（默认 aih-main：固定 id 才能在重启后恢复同一会话的历史）。 */
+  initialId?: string
   now?: () => number
   log?: (line: string) => void
 }
@@ -53,9 +55,9 @@ export async function createSessionManager(options: SessionManagerOptions): Prom
 
   const nextId = (): string => `aih-${String(now())}-${Math.random().toString(36).slice(2, 6)}`
 
-  async function create(): Promise<string> {
+  async function create(initialId?: string): Promise<string> {
     const previous = activeId
-    const id = nextId()
+    const id = initialId ?? nextId()
     const agent = await options.createAgent(id)
     agents.set(id, agent)
     createdAt.set(id, now())
@@ -65,7 +67,7 @@ export async function createSessionManager(options: SessionManagerOptions): Prom
     return id
   }
 
-  await create()
+  await create(options.initialId ?? 'aih-main')
 
   return {
     active: () => activeId,

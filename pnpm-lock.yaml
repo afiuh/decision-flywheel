@@ -79,6 +79,12 @@ importers:
       '@deepseek-ai/dsh-session':
         specifier: workspace:*
         version: link:../kernel/dsh-kernel/dsh-session
+      '@deepseek-ai/dsh-session-persistence':
+        specifier: workspace:*
+        version: link:../kernel/dsh-kernel/dsh-session-persistence
+      '@deepseek-ai/dsh-session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../kernel/dsh-kernel/dsh-session-persistence-jsonl
       '@deepseek-ai/dsh-session-projection':
         specifier: workspace:*
         version: link:../kernel/dsh-kernel/dsh-session-projection
