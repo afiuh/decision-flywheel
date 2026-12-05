@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ContextBar } from './ContextView.tsx'
 import { findNode } from './index-store.ts'
@@ -76,6 +76,48 @@ export function Sidebar({ root, api, onOpen, onNewChat, instances, sessionsByIns
     setEditing(null)
   }
 
+  const dragRef = useRef<{ id: string; x: number; y: number } | null>(null)
+  const dragIdRef = useRef<string | null>(null)
+  const suppressClick = useRef(false)
+
+  const startDrag = (event: React.PointerEvent, node: IndexNode): void => {
+    if (event.button !== 0) return
+    suppressClick.current = false
+    dragRef.current = { id: node.id, x: event.clientX, y: event.clientY }
+    const move = (ev: PointerEvent): void => {
+      const pending = dragRef.current
+      if (pending === null) return
+      if (dragIdRef.current === null) {
+        if (Math.hypot(ev.clientX - pending.x, ev.clientY - pending.y) < 8) return
+        dragIdRef.current = pending.id
+        setDragId(pending.id)
+      }
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)
+      const row = el?.closest?.('.tree-row[data-group-id]')
+      setDropOn(row?.getAttribute('data-group-id') ?? null)
+    }
+    const up = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      const id = dragIdRef.current
+      if (id !== null) {
+        suppressClick.current = true
+        const el = document.elementFromPoint(ev.clientX, ev.clientY)
+        const row = el?.closest?.('.tree-row[data-group-id]')
+        const target = row?.getAttribute('data-group-id') ?? null
+        if (target !== null && target !== id) api.move(id, target)
+        else if (target === null && root !== null) api.move(id, root.id)
+        setTimeout(() => { suppressClick.current = false }, 0)
+      }
+      dragRef.current = null
+      dragIdRef.current = null
+      setDragId(null)
+      setDropOn(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+
   const selected = selectedId === null ? null : findNode(root?.children ?? [], selectedId)
 
   const renderDynamicInstances = (depth: number): ReactNode => {
@@ -148,36 +190,16 @@ export function Sidebar({ root, api, onOpen, onNewChat, instances, sessionsByIns
         <div
           className={`tree-row ${isSelected ? 'on' : ''} ${dropOn === node.id ? 'drop-on' : ''} ${dragId === node.id ? 'dragging' : ''}`}
           style={rowStyle}
-          draggable={!isEditing}
-          onClick={() => setSelectedId(node.id)}
-          onDragStart={event => {
-            event.dataTransfer.setData('text/plain', node.id)
-            event.dataTransfer.effectAllowed = 'move'
-            setDragId(node.id)
-          }}
-          onDragEnd={() => { setDragId(null); setDropOn(null) }}
-          onDragOver={event => {
-            if (dragId === null || dragId === node.id) return
-            if (node.kind !== 'group') return
-            event.preventDefault()
-            event.dataTransfer.dropEffect = 'move'
-            setDropOn(node.id)
-          }}
-          onDragLeave={() => setDropOn(prev => (prev === node.id ? null : prev))}
-          onDrop={event => {
-            event.preventDefault()
-            event.stopPropagation()
-            if (dragId !== null && dragId !== node.id && node.kind === 'group') api.move(dragId, node.id)
-            setDragId(null)
-            setDropOn(null)
-          }}
+          data-group-id={node.kind === 'group' ? node.id : undefined}
+          onClick={() => { if (!suppressClick.current) setSelectedId(node.id) }}
+          onPointerDown={event => { if (!isEditing) startDrag(event, node) }}
         >
           {isFile
             ? (isEditing
                 ? <NameEditor name={node.name} onCommit={value => commitRename(node.id, value)} onCancel={() => setEditing(null)} />
                 : (
                   <>
-                    <button className="tree-item" onClick={() => onOpen(node)} title={node.name}>
+                    <button className="tree-item" onClick={() => { if (!suppressClick.current) onOpen(node) }} title={node.name}>
                       <span className="tree-item-label">{node.name}</span>
                     </button>
                     {node.type === 'chat' && onNewChat !== undefined && (
@@ -210,21 +232,7 @@ export function Sidebar({ root, api, onOpen, onNewChat, instances, sessionsByIns
   }
 
   return (
-    <aside
-      className={`side ${dropOn === 'root' ? 'drop-on' : ''}`}
-      onDragOver={event => {
-        if (dragId === null) return
-        event.preventDefault()
-        setDropOn('root')
-      }}
-      onDragLeave={() => setDropOn(prev => (prev === 'root' ? null : prev))}
-      onDrop={event => {
-        event.preventDefault()
-        if (dragId !== null && root !== null) api.move(dragId, root.id)
-        setDragId(null)
-        setDropOn(null)
-      }}
-    >
+    <aside className="side">
       <div className="side-list">
         {root === null && <p className="side-empty">还没有顶层组（在上栏新建）</p>}
         {root !== null && root.children.length === 0 && (
