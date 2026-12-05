@@ -16,6 +16,8 @@ export interface IndexNode {
   readonly kind: 'group' | 'file'
   /** 动态组：子节点运行时生成（instances=实例与实例下的对话） */
   readonly dynamic?: 'instances'
+  /** 显式挂在该组下的实例基址（拖拽实例到组时写入） */
+  readonly instanceRefs?: readonly string[]
   /** 具体项打开什么（chat / network …） */
   readonly type?: string
   /** 对话项绑定的会话 id */
@@ -149,6 +151,7 @@ export interface IndexTreeApi {
   rename: (id: string, name: string) => void
   addGroup: (parentId: string) => void
   addFile: (parentId: string | null, name: string, type: string, sessionId?: string) => string
+  moveInstance: (base: string, targetGroupId: string | null) => void
   move: (id: string, targetParentId: string | null) => void
   remove: (id: string) => void
 }
@@ -194,5 +197,18 @@ export function useIndexTree(): IndexTreeApi {
     setNodes(prev => removeNode(prev, id))
   }, [])
 
-  return { nodes, rename, addGroup, addFile, move, remove }
+  const moveInstance = useCallback((base: string, targetGroupId: string | null) => {
+    setNodes(prev => {
+      const strip = (list: readonly IndexNode[]): IndexNode[] =>
+        list.map(node => ({ ...node, instanceRefs: (node.instanceRefs ?? []).filter(item => item !== base), children: strip(node.children ?? []) }))
+      const add = (list: readonly IndexNode[]): IndexNode[] =>
+        list.map(node => node.id === targetGroupId
+          ? { ...node, instanceRefs: [...(node.instanceRefs ?? []), base] }
+          : { ...node, children: add(node.children ?? []) })
+      const stripped = strip(prev)
+      return targetGroupId === null ? stripped : add(stripped)
+    })
+  }, [])
+
+  return { nodes, rename, addGroup, addFile, moveInstance, move, remove }
 }

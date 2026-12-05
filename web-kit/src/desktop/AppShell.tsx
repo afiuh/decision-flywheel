@@ -182,6 +182,7 @@ export function AppShell() {
           onAddGroup={id => tree.addGroup(id)}
           onRemove={id => tree.remove(id)}
           onMove={(id, target) => tree.move(id, target ?? topId)}
+          onMoveInstance={(base, target) => tree.moveInstance(base, target)}
         />
         <div className="frame-splitter vertical" onPointerDown={frame.startSideDrag} title="拖动调整左栏宽度" />
         {state.workspaces.map(ws => (

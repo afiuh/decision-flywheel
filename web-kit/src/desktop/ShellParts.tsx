@@ -44,6 +44,8 @@ export function TopBar({ nodes, activeId, onSelect, rename }: {
 
 /* ---------- 左栏：索引视图行（只渲染，不读运行数据）+ 底部操作栏 ---------- */
 
+type DragPayload = { readonly kind: 'node'; readonly id: string } | { readonly kind: 'instance'; readonly base: string }
+
 interface SidebarProps {
   readonly tree: readonly IndexNode[]
   readonly topId: string | null
@@ -55,14 +57,15 @@ interface SidebarProps {
   readonly onAddGroup: (nodeId: string) => void
   readonly onRemove: (nodeId: string) => void
   readonly onMove: (nodeId: string, targetGroupId: string | null) => void
+  readonly onMoveInstance: (base: string, targetGroupId: string | null) => void
 }
 
-export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt, onRename, onAddGroup, onRemove, onMove }: SidebarProps) {
+export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt, onRename, onAddGroup, onRemove, onMove, onMoveInstance }: SidebarProps) {
   const [closed, setClosed] = useState<Set<string>>(() => new Set())
   const [editing, setEditing] = useState<string | null>(null)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [moveOpen, setMoveOpen] = useState(false)
-  const dragRef = useRef<{ id: string; x: number; y: number } | null>(null)
+  const dragRef = useRef<{ payload: DragPayload; x: number; y: number } | null>(null)
   const dragIdRef = useRef<string | null>(null)
   const suppressClick = useRef(false)
 
@@ -82,17 +85,19 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
     setEditing(null)
   }
 
-  const startDrag = (event: React.PointerEvent, nodeId: string): void => {
+  const startDrag = (event: React.PointerEvent, payload: DragPayload): void => {
     if (event.button !== 0) return
     event.preventDefault()
     suppressClick.current = false
-    dragRef.current = { id: nodeId, x: event.clientX, y: event.clientY }
+    dragRef.current = { payload, x: event.clientX, y: event.clientY }
     const move = (ev: PointerEvent): void => {
       const pending = dragRef.current
       if (pending === null) return
       if (dragIdRef.current === null) {
         if (Math.hypot(ev.clientX - pending.x, ev.clientY - pending.y) < 8) return
-        dragIdRef.current = pending.id
+        const id = pending.payload.kind === 'node' ? pending.payload.id : pending.payload.base
+        dragIdRef.current = id
+        setDragId(id)
       }
       const el = document.elementFromPoint(ev.clientX, ev.clientY)
       const target = el?.closest?.('.tree-row[data-group-id]')?.getAttribute('data-group-id') ?? null
@@ -101,12 +106,15 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
     const up = (ev: PointerEvent): void => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
-      const id = dragIdRef.current
-      if (id !== null) {
+      if (dragIdRef.current !== null) {
         suppressClick.current = true
         const el = document.elementFromPoint(ev.clientX, ev.clientY)
         const target = el?.closest?.('.tree-row[data-group-id]')?.getAttribute('data-group-id') ?? null
-        if (target !== id) onMove(id, target)
+        if (payload.kind === 'node') {
+          if (target !== payload.id) onMove(payload.id, target)
+        } else {
+          onMoveInstance(payload.base, target)
+        }
         setTimeout(() => { suppressClick.current = false }, 0)
       }
       dragRef.current = null
@@ -139,7 +147,7 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
           onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
           onDoubleClick={() => setEditing(row.key)}
         >
-          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}>⠿</span>
+          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, { kind: 'node', id: row.nodeId }) }}>⠿</span>
           <button className="tree-group-head" onClick={event => { event.stopPropagation(); setSelectedKey(row.key); toggle(row.key) }}>
             <span className={`caret ${row.closed ? 'closed' : ''}`}>▾</span>
             <FolderIcon />
@@ -159,7 +167,7 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
           style={indent}
           onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
         >
-          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}>⠿</span>
+          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, { kind: 'node', id: row.nodeId }) }}>⠿</span>
           {isEditing
             ? <NameEditor name={row.label} onCommit={value => commitRename(row.nodeId, value)} onCancel={() => setEditing(null)} />
             : (
@@ -173,7 +181,8 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
 
     if (row.kind === 'instance') {
       return (
-        <div key={row.key} className="tree-row dyn-instance" style={indent} onClick={() => { if (!suppressClick.current) { setSelectedKey(row.key); toggle(row.key) } }}>
+        <div key={row.key} className={`tree-row dyn-instance ${dragId === row.base ? 'dragging' : ''}`} style={indent} onClick={() => { if (!suppressClick.current) { setSelectedKey(row.key); toggle(row.key) } }}>
+          <span className="tree-grip" title="按住拖动到组" onPointerDown={event => { startDrag(event, { kind: 'instance', base: row.base }) }}>⠿</span>
           <button className="tree-group-head" title={`${row.label}（端口 ${String(row.port)}）`} onClick={event => { event.stopPropagation(); setSelectedKey(row.key); toggle(row.key) }}>
             <span className={`caret ${row.closed ? 'closed' : ''}`}>▾</span>
             <span className={`dyn-dot ${row.online ? 'on' : ''}`} />

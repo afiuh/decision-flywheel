@@ -71,6 +71,16 @@ export function buildIndexView(
   const top = topId === null ? undefined : tree.find(node => node.id === topId)
   if (top === undefined) return rows
 
+  // 被显式挂到某组下的实例基址（dynamic 区不再重复渲染它们）
+  const pinnedRefs = new Set<string>()
+  const collectRefs = (list: readonly IndexNode[]): void => {
+    for (const node of list) {
+      for (const ref of node.instanceRefs ?? []) pinnedRefs.add(ref)
+      collectRefs(node.children ?? [])
+    }
+  }
+  collectRefs(tree)
+
   const walk = (node: IndexNode, depth: number): void => {
     const groupKey = `g:${node.id}`
     const isClosed = closed.has(groupKey)
@@ -78,13 +88,33 @@ export function buildIndexView(
       rows.push({ kind: 'group', key: `g:${node.id}`, nodeId: node.id, depth, label: node.name, closed: isClosed, dynamic: node.dynamic === 'instances', empty: node.children.length === 0 })
       if (isClosed) return
       for (const child of node.children) walk(child, depth + 1)
-      if (node.dynamic === 'instances') renderInstances(depth + 1)
+      for (const ref of node.instanceRefs ?? []) renderInstance(ref, depth + 1)
+      if (node.dynamic === 'instances') renderInstances(depth + 1, pinnedRefs)
       return
     }
     rows.push({ kind: 'file', key: `f:${node.id}`, nodeId: node.id, depth, label: node.name, nodeType: node.type })
   }
 
-  const renderInstances = (depth: number): void => {
+  const renderInstance = (base: string, depth: number): void => {
+    const instances = runtime.instances.filter(instance => `http://127.0.0.1:${String(instance.port)}` === base)
+    const first = instances[0]
+    if (first === undefined) return
+    const online = instances.some(instance => instance.status === 'running' || instance.status === 'online')
+    const key = `inst:${base}`
+    const isClosed = closed.has(key)
+    const sessions = runtime.sessionsByInstance[base] ?? []
+    const label = instances.length > 1 ? `${first.name} +${String(instances.length - 1)}` : first.name
+    rows.push({ kind: 'instance', key, base, depth, label, online, closed: isClosed, port: first.port })
+    if (isClosed) return
+    for (const session of sessions) {
+      const meta = runtime.chatMeta.metas[`${base}|${session.id}`]
+      if (runtime.chatMeta.abandoned.has(`${base}|${session.id}`)) continue
+      if (meta?.hasMessages !== true && !session.active) continue
+      rows.push({ kind: 'session', key: `${base}:${session.id}`, base, sessionId: session.id, depth: depth + 1, label: meta?.title ?? fmtTime(session.createdAt), active: session.active })
+    }
+  }
+
+  const renderInstances = (depth: number, pinned: ReadonlySet<string>): void => {
     // 同一端口可能登记了多个实例名（注册表问题）：按端口合并成一行，会话只挂一次
     const byBase = new Map<string, typeof runtime.instances>()
     for (const instance of runtime.instances) {
@@ -96,6 +126,7 @@ export function buildIndexView(
     for (const [base, group] of byBase) {
       const first = group[0]
       if (first === undefined) continue
+      if (pinned.has(base)) continue
       const online = group.some(instance => instance.status === 'running' || instance.status === 'online')
       const key = `inst:${base}`
       const isClosed = closed.has(key)
