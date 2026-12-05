@@ -84,6 +84,7 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
 
   const startDrag = (event: React.PointerEvent, nodeId: string): void => {
     if (event.button !== 0) return
+    event.preventDefault()
     suppressClick.current = false
     dragRef.current = { id: nodeId, x: event.clientX, y: event.clientY }
     const move = (ev: PointerEvent): void => {
@@ -136,9 +137,9 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
           style={indent}
           data-group-id={row.nodeId}
           onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
-          onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}
           onDoubleClick={() => setEditing(row.key)}
         >
+          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}>⠿</span>
           <button className="tree-group-head" onClick={event => { event.stopPropagation(); setSelectedKey(row.key); toggle(row.key) }}>
             <span className={`caret ${row.closed ? 'closed' : ''}`}>▾</span>
             <FolderIcon />
@@ -157,8 +158,8 @@ export function Sidebar({ tree, topId, runtime, onOpen, onOpenChat, onNewChatAt,
           className={`tree-row ${isSelected ? 'on' : ''} ${dragId === row.nodeId ? 'dragging' : ''}`}
           style={indent}
           onClick={() => { if (!suppressClick.current) setSelectedKey(row.key) }}
-          onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}
         >
+          <span className="tree-grip" title="按住拖动" onPointerDown={event => { if (!isEditing) startDrag(event, row.nodeId) }}>⠿</span>
           {isEditing
             ? <NameEditor name={row.label} onCommit={value => commitRename(row.nodeId, value)} onCancel={() => setEditing(null)} />
             : (
