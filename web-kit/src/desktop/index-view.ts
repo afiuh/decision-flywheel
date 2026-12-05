@@ -85,13 +85,23 @@ export function buildIndexView(
   }
 
   const renderInstances = (depth: number): void => {
+    // 同一端口可能登记了多个实例名（注册表问题）：按端口合并成一行，会话只挂一次
+    const byBase = new Map<string, typeof runtime.instances>()
     for (const instance of runtime.instances) {
       const base = `http://127.0.0.1:${String(instance.port)}`
-      const online = instance.status === 'running' || instance.status === 'online'
+      const list = byBase.get(base) ?? []
+      byBase.set(base, [...list, instance])
+    }
+
+    for (const [base, group] of byBase) {
+      const first = group[0]
+      if (first === undefined) continue
+      const online = group.some(instance => instance.status === 'running' || instance.status === 'online')
       const key = `inst:${base}`
       const isClosed = closed.has(key)
       const sessions = runtime.sessionsByInstance[base] ?? []
-      rows.push({ kind: 'instance', key, base, depth, label: instance.name, online, closed: isClosed, port: instance.port })
+      const label = group.length > 1 ? `${first.name} +${String(group.length - 1)}` : first.name
+      rows.push({ kind: 'instance', key, base, depth, label, online, closed: isClosed, port: first.port })
       if (isClosed) continue
       for (const session of sessions) {
         const meta = runtime.chatMeta.metas[session.id]
