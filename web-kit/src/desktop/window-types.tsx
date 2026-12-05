@@ -51,24 +51,15 @@ export const WINDOW_TYPES: Record<string, WindowTypeManifest> = {
   },
   network: {
     id: 'network',
-    label: '决策网络（network）',
-    points: ['header.trailing'],
-    setup: host => {
-      host.mount({
-        point: 'header.trailing', kind: 'fixed', id: 'network.badge',
-        render: () => <span className="mount-badge">network</span>,
-      })
-    },
+    label: '决策网络',
+    points: [],
+    setup: () => undefined,
   },
   chat: {
     id: 'chat',
     label: '模型对话（chat v1）',
     points: ['header.trailing', 'body.top'],
     setup: host => {
-      host.mount({
-        point: 'header.trailing', kind: 'fixed', id: 'chat.badge',
-        render: () => <span className="mount-badge">chat v1</span>,
-      })
       host.mount({
         point: 'body.top', kind: 'list', id: 'chat.ctx', order: 5,
         render: () => <ContextView />,

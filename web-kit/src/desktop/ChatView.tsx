@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useChannel } from './channels.ts'
-import { cancelSessionAt, chatChannelOf, chatFeedAt, sendChatAt } from './chat-channel.ts'
+import { chatChannelOf, chatFeedAt, sendChatAt } from './chat-channel.ts'
 import { recordFirstMessage } from './chat-meta.ts'
 import type { ChatItem, SessionState } from './chat-channel.ts'
 
@@ -80,13 +80,7 @@ export function ChatView({ sessionId, instance }: { sessionId?: string; instance
           />
         ))}
       </div>
-      <div className="chat-status">
-        <span>{online ? '在线' : '离线'}</span>
-        <span>·</span>
-        <span>{items.length} 条</span>
-        <span>·</span>
-        <span>seq {lastSeq}</span>
-      </div>
+
       <div className="chat-compose-splitter" onPointerDown={startComposeDrag} title="拖动调整输入区高度" />
       <div className="chat-compose" style={{ height: composeH }}>
         <ChatFooter sessionId={sessionId} instance={instance} />
@@ -145,11 +139,6 @@ export function ChatFooter({ sessionId, instance }: { sessionId?: string; instan
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
-  const stop = async (): Promise<void> => {
-    const result = await cancelSessionAt(base)
-    if (!result.ok) setError(result.error ?? '终止失败')
-  }
-
   const submit = async (event?: React.FormEvent): Promise<void> => {
     event?.preventDefault()
     if (sending) return
@@ -180,7 +169,6 @@ export function ChatFooter({ sessionId, instance }: { sessionId?: string; instan
           disabled={sending}
         />
         <button className="chat-send" type="submit" disabled={sending || text.trim() === ''}>{sending ? '…' : '发送'}</button>
-        <button className="chat-send" type="button" onClick={() => { void stop() }} >终止</button>
       </div>
 
       {error !== '' && <p className="chat-footer-error">{error}</p>}

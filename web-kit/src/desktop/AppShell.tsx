@@ -121,9 +121,7 @@ export function AppShell() {
     } else if (node.type === 'instances') {
       dispatch({ type: 'open', kind: 'doc', title: node.name, dir: 'h', typeId: 'instances', source: { kind: 'component', name: 'instances' }, bound: node.id })
     } else if (node.type === 'network') {
-      const nextId = `w${state.seq + 1}`
       dispatch({ type: 'open', kind: 'doc', title: node.name, dir: 'h', typeId: 'network', source: { kind: 'component', name: 'network' }, bound: node.id })
-      dispatch({ type: 'toggleFullscreen', id: nextId })
     }
     setWorkContext({ nodeId: node.id })
     setLog(`打开：${node.name}`)
@@ -193,7 +191,6 @@ export function AppShell() {
             active={ws.id === state.active}
             workspaces={wsIds}
             counts={counts}
-            focusTitle={focusWindow === undefined ? '—' : focusWindow.title}
             onSwitch={switchSpace}
             onNew={newSpace}
             onFocus={id => dispatch({ type: 'focus', id })}

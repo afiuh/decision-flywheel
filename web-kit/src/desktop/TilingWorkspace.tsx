@@ -13,7 +13,6 @@ interface Props {
   active: boolean
   workspaces: readonly number[]
   counts: Map<number, number>
-  focusTitle: string
   onSwitch: (id: number) => void
   onNew: () => void
   onFocus: (id: string) => void
@@ -26,7 +25,7 @@ interface Props {
 }
 
 /** 主空间 = 上栏/左栏之外的大区域（含下栏）；顶部是空间条，下面是平铺画布。 */
-export function TilingWorkspace({ state, workspace, active, workspaces, counts, focusTitle, onSwitch, onNew, onFocus, onClose, onToggleFloat, onToggleFullscreen, onSetFloat, onSetRatio, onMoveToWorkspace }: Props) {
+export function TilingWorkspace({ state, workspace, active, workspaces, counts, onSwitch, onNew, onFocus, onClose, onToggleFloat, onToggleFullscreen, onSetFloat, onSetRatio, onMoveToWorkspace }: Props) {
   const canvas = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
 
@@ -129,7 +128,6 @@ export function TilingWorkspace({ state, workspace, active, workspaces, counts, 
     window.addEventListener('pointerup', up)
   }
 
-  const tiled = windowsOf(ws?.tree ?? null).length
 
   return (
     <main className={`ws ${active ? '' : 'hidden'}`}>
@@ -141,8 +139,6 @@ export function TilingWorkspace({ state, workspace, active, workspaces, counts, 
           </button>
         ))}
         <button className="ws-add" onClick={onNew} title="新建主空间">＋</button>
-        <span className="space-title">{focusTitle}</span>
-        <span className="space-count">{tiled} 窗</span>
       </div>
       <div className="ws-canvas" ref={canvas}>
         {ws?.tree !== null && ws?.tree !== undefined
