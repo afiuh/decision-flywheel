@@ -54,7 +54,8 @@ export function AppShell() {
   useEffect(() => {
     for (const win of state.windows) {
       if (win.typeId !== 'chat' || win.sessionId === undefined) continue
-      const title = chatMeta.metas[win.sessionId]?.title
+      const base = win.instance ?? 'http://127.0.0.1:7350'
+      const title = chatMeta.metas[`${base}|${win.sessionId}`]?.title
       if (title !== undefined && title !== win.title) dispatch({ type: 'setTitle', id: win.id, title })
     }
   }, [chatMeta, state.windows])
@@ -89,6 +90,8 @@ export function AppShell() {
     }
     const label = chatMeta.metas[sessionId]?.title ?? '新对话'
     dispatch({ type: 'open', kind: 'chat', title: label, dir: 'h', typeId: 'chat', source: { kind: 'component', name: 'chat' }, bound, sessionId, instance: base })
+    const instanceName = instances.find(item => `http://127.0.0.1:${String(item.port)}` === base)?.name
+    setWorkContext({ instanceId: instanceName ?? 'meta-agent' })
     setLog(`打开对话：${base} / ${sessionId.slice(-6)}`)
   }, [state.windows])
 
@@ -101,7 +104,7 @@ export function AppShell() {
       return
     }
     if (result.sessionId !== undefined) {
-      ensureTitle(result.sessionId, '新对话')
+      ensureTitle(base, result.sessionId, '新对话')
       openChat(base, result.sessionId)
     }
   }, [openChat])
@@ -178,7 +181,7 @@ export function AppShell() {
           onRename={(id, name) => tree.rename(id, name)}
           onAddGroup={id => tree.addGroup(id)}
           onRemove={id => tree.remove(id)}
-          onMove={(id, target) => tree.move(id, target)}
+          onMove={(id, target) => tree.move(id, target ?? topId)}
         />
         <div className="frame-splitter vertical" onPointerDown={frame.startSideDrag} title="拖动调整左栏宽度" />
         {state.workspaces.map(ws => (
@@ -195,7 +198,7 @@ export function AppShell() {
             onFocus={id => dispatch({ type: 'focus', id })}
             onClose={id => {
               const win = state.windows.find(item => item.id === id)
-              if (win?.typeId === 'chat' && win.sessionId !== undefined && isChatEmpty(win.sessionId)) abandonChat(win.sessionId)
+              if (win?.typeId === 'chat' && win.sessionId !== undefined && isChatEmpty(win.instance ?? 'http://127.0.0.1:7350', win.sessionId)) abandonChat(win.instance ?? 'http://127.0.0.1:7350', win.sessionId)
               dispatch({ type: 'close', id })
               setLog('关闭窗口')
             }}

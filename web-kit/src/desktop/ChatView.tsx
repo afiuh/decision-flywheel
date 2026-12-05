@@ -65,7 +65,7 @@ export function ChatView({ sessionId, instance }: { sessionId?: string; instance
   useEffect(() => {
     if (sessionId === undefined) return
     const firstUser = items.find(item => item.role === 'user' && item.text.trim() !== '')
-    if (firstUser !== undefined) recordFirstMessage(sessionId, firstUser.text)
+    if (firstUser !== undefined) recordFirstMessage(base, sessionId, firstUser.text)
   }, [items, sessionId])
 
   return (

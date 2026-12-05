@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { WindowState } from './state.ts'
 import '@xyflow/react/dist/style.css'
 import { ChatView } from './ChatView.tsx'
-import { InstancesView } from './InstancesView.tsx'
 import NetworkApp from '../network/App.tsx'
 import '../network/styles.scoped.css'
 
@@ -17,6 +16,5 @@ export interface HostContext {
  */
 export const HOSTS: Record<string, (ctx: HostContext) => ReactNode> = {
   chat: ctx => <ChatView sessionId={ctx.win.sessionId} instance={ctx.win.instance} />,
-  instances: () => <InstancesView />,
   network: () => <div className="network-root"><NetworkApp /></div>,
 }

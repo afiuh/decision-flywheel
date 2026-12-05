@@ -10,6 +10,9 @@ const KEY = 'desk:chat-meta'
 const KEY_ABANDONED = 'desk:chat-abandoned'
 const TITLE_MAX = 18
 
+/** 元数据 key：实例基址 + 会话 id（不同实例的 sessionId 可能重复）。 */
+const keyOf = (base: string, sessionId: string): string => `${base}|${sessionId}`
+
 export interface ChatMeta {
   readonly title?: string
   readonly hasMessages?: boolean
@@ -57,33 +60,36 @@ export function useChatMeta(): Snapshot {
 }
 
 /** 收到某会话的第一条用户消息：按它命名（只做一次）。 */
-export function recordFirstMessage(sessionId: string, text: string): void {
-  if (metas[sessionId]?.hasMessages === true) return
+export function recordFirstMessage(base: string, sessionId: string, text: string): void {
+  const key = keyOf(base, sessionId)
+  if (metas[key]?.hasMessages === true) return
   const trimmed = text.trim()
   if (trimmed === '') return
   const title = trimmed.length > TITLE_MAX ? `${trimmed.slice(0, TITLE_MAX)}…` : trimmed
-  metas = { ...metas, [sessionId]: { title, hasMessages: true } }
+  metas = { ...metas, [key]: { title, hasMessages: true } }
   persist()
   refresh()
 }
 
 /** 新建对话时先给一个名字（无消息），收到首条消息后会被覆盖。 */
-export function ensureTitle(sessionId: string, title: string): void {
-  if (metas[sessionId] !== undefined) return
-  metas = { ...metas, [sessionId]: { title, hasMessages: false } }
+export function ensureTitle(base: string, sessionId: string, title: string): void {
+  const key = keyOf(base, sessionId)
+  if (metas[key] !== undefined) return
+  metas = { ...metas, [key]: { title, hasMessages: false } }
   persist()
   refresh()
 }
 
 /** 关闭没有消息的对话窗口：不再保留这个空对话。 */
-export function abandonChat(sessionId: string): void {
-  if (metas[sessionId]?.hasMessages === true) return
-  abandoned.add(sessionId)
+export function abandonChat(base: string, sessionId: string): void {
+  const key = keyOf(base, sessionId)
+  if (metas[key]?.hasMessages === true) return
+  abandoned.add(key)
   persist()
   refresh()
 }
 
 /** 某会话是否无消息（用于关闭时判断）。 */
-export function isChatEmpty(sessionId: string): boolean {
-  return metas[sessionId]?.hasMessages !== true
+export function isChatEmpty(base: string, sessionId: string): boolean {
+  return metas[keyOf(base, sessionId)]?.hasMessages !== true
 }

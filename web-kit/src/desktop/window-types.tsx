@@ -49,17 +49,6 @@ export const WINDOW_TYPES: Record<string, WindowTypeManifest> = {
       })
     },
   },
-  instances: {
-    id: 'instances',
-    label: '实例（instances）',
-    points: ['header.trailing'],
-    setup: host => {
-      host.mount({
-        point: 'header.trailing', kind: 'fixed', id: 'instances.badge',
-        render: () => <span className="mount-badge">instances</span>,
-      })
-    },
-  },
   network: {
     id: 'network',
     label: '决策网络（network）',

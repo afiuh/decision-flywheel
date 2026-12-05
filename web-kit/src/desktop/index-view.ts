@@ -104,8 +104,8 @@ export function buildIndexView(
       rows.push({ kind: 'instance', key, base, depth, label, online, closed: isClosed, port: first.port })
       if (isClosed) continue
       for (const session of sessions) {
-        const meta = runtime.chatMeta.metas[session.id]
-        if (runtime.chatMeta.abandoned.has(session.id)) continue
+        const meta = runtime.chatMeta.metas[`${base}|${session.id}`]
+        if (runtime.chatMeta.abandoned.has(`${base}|${session.id}`)) continue
         if (meta?.hasMessages !== true && !session.active) continue
         rows.push({
           kind: 'session',
