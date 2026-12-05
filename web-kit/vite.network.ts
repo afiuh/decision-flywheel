@@ -20,17 +20,66 @@ import { computeLayoutFile } from './src/network/shared/layout.ts'
 
 const APP_ROOT = '/mnt/data/工作区/项目/构造中/AI黑客松比赛'
 
-/** 两个 AI 用的决策网络库（网络级项目，renderPath 用 > 分组）。 */
-const PROJECTS: Record<string, string> = {
-  '公用决策库>决策网络理论': `${APP_ROOT}/app/networks/决策网络理论`,
-  '公用决策库>通用问题框架': `${APP_ROOT}/app/networks/通用问题框架`,
-  '实例库>元对话-层判断': `${APP_ROOT}/app/instances/meta-agent/networks/元对话-层判断`,
-  '实例库>样例企业': `${APP_ROOT}/app/instances/meta-agent/networks/样例企业`,
+import { readdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+
+/** 用户导入的决策网络列表（目录 + 显示名）。 */
+const IMPORTED_FILE = `${APP_ROOT}/web-kit/.network-projects.json`
+
+interface ImportedProject { readonly name: string; readonly dir: string }
+
+function hasMarkdown(dir: string): boolean {
+  try { return readdirSync(dir).some(file => file.endsWith('.md')) } catch { return false }
+}
+
+/** 默认项目：公用决策库、实例库、项目网络根（自动扫描，新出现自动可见）。 */
+function defaultProjects(): Record<string, string> {
+  const out: Record<string, string> = {}
+  const lib = `${APP_ROOT}/app/networks`
+  if (existsSync(lib)) {
+    for (const name of readdirSync(lib)) {
+      const dir = `${lib}/${name}`
+      if (hasMarkdown(dir)) out[`公用决策库>${name}`] = dir
+    }
+  }
+  const instances = `${APP_ROOT}/app/instances`
+  if (existsSync(instances)) {
+    for (const instance of readdirSync(instances)) {
+      const dir = `${instances}/${instance}/networks`
+      if (!existsSync(dir)) continue
+      for (const net of readdirSync(dir)) {
+        const netDir = `${dir}/${net}`
+        if (hasMarkdown(netDir)) out[`实例库>${instance}>${net}`] = netDir
+      }
+    }
+  }
+  if (existsSync(`${APP_ROOT}/AI黑客松比赛.md`)) out['项目>AI黑客松比赛'] = APP_ROOT
+  return out
+}
+
+function readImported(): ImportedProject[] {
+  try {
+    const raw = JSON.parse(readFileSync(IMPORTED_FILE, 'utf8')) as unknown
+    return Array.isArray(raw) ? (raw as ImportedProject[]).filter(entry => entry !== null && typeof (entry as { dir?: unknown }).dir === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function writeImported(list: readonly ImportedProject[]): void {
+  writeFileSync(IMPORTED_FILE, JSON.stringify(list, null, 2) + '\n')
+}
+
+/** 全部项目：默认扫描 + 用户导入（同名以导入为准）。 */
+function allProjects(): Record<string, string> {
+  const map = defaultProjects()
+  for (const entry of readImported()) map[entry.name] = entry.dir
+  return map
 }
 
 function rootOf(ws: string | null): string {
-  if (ws !== null && PROJECTS[ws] !== undefined) return PROJECTS[ws]
-  throw new Error('未知项目: ' + String(ws))
+  const dir = ws === null ? undefined : allProjects()[ws]
+  if (dir === undefined) throw new Error('未知项目: ' + String(ws))
+  return dir
 }
 const CHILD_SUFFIX = '-子节点'
 const SKIP = new Set(['节点模板', 'README'])
@@ -135,7 +184,45 @@ export function networkPlugin(): Plugin {
           const pathname = decodeURIComponent(url.pathname)
 
           if (pathname === '/api/projects' && req.method === 'GET') {
-            send(200, Object.keys(PROJECTS).map(renderPath => ({ path: renderPath, renderPath, exists: true })))
+            const map = allProjects()
+            const defaults = defaultProjects()
+            send(200, Object.entries(map).map(([renderPath, dir]) => ({
+              path: renderPath,
+              renderPath,
+              dir,
+              exists: existsSync(dir),
+              imported: defaults[renderPath] === undefined,
+            })))
+            return
+          }
+
+          if (pathname === '/api/projects' && req.method === 'POST') {
+            const body = await readBody(req)
+            const dir = typeof body.path === 'string' ? resolve(String(body.path)) : ''
+            if (dir === '' || !existsSync(dir) || !hasMarkdown(dir)) {
+              send(200, { v: 1, ok: false, error: '目录不存在或没有 .md 节点' })
+              return
+            }
+            const baseName = typeof body.name === 'string' && body.name.trim() !== '' ? body.name.trim() : basename(dir)
+            const defaults = defaultProjects()
+            let name = `导入>${baseName}`
+            let suffix = 2
+            while (defaults[name] !== undefined || readImported().some(entry => entry.name === name)) {
+              name = `导入>${baseName} (${String(suffix)})`
+              suffix += 1
+            }
+            writeImported([...readImported().filter(entry => entry.name !== name), { name, dir }])
+            send(200, { v: 1, ok: true, name, dir })
+            return
+          }
+
+          if (pathname === '/api/projects' && req.method === 'DELETE') {
+            const name = url.searchParams.get('path') ?? ''
+            const defaults = defaultProjects()
+            if (defaults[name] !== undefined) { send(200, { v: 1, ok: false, error: '默认项目不能移除（只能移除导入的）' }); return }
+            const next = readImported().filter(entry => entry.name !== name)
+            writeImported(next)
+            send(200, { v: 1, ok: true })
             return
           }
 

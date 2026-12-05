@@ -65,6 +65,27 @@ export default function App() {
     if (activePath !== null) handles.current[activePath]?.current?.openNode(id);
   }, [activePath]);
 
+  const handleImport = useCallback(async () => {
+    const path = window.prompt('决策网络目录的绝对路径')
+    if (path === null || path.trim() === '') return
+    const res = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ path: path.trim() }),
+    })
+    const data = (await res.json()) as { ok?: boolean; error?: string }
+    if (data.ok !== true) { window.alert(data.error ?? '导入失败'); return }
+    loadProjects()
+  }, [loadProjects])
+
+  const handleRemove = useCallback(async (path: string) => {
+    if (!window.confirm(`从列表移除「${path}」？\n只移除记录，不删除磁盘文件。`)) return
+    const res = await fetch(`/api/projects?path=${encodeURIComponent(path)}`, { method: 'DELETE' })
+    const data = (await res.json()) as { ok?: boolean; error?: string }
+    if (data.ok !== true) { window.alert(data.error ?? '移除失败'); return }
+    loadProjects()
+  }, [loadProjects])
+
   const onCreateChild = useCallback(() => {
     if (activePath !== null) handles.current[activePath]?.current?.createChild();
   }, [activePath]);
@@ -93,8 +114,8 @@ export default function App() {
           activePath={activePath}
           onOpen={openProject}
           onClose={path => { const i = openPaths.indexOf(path); if (i >= 0) closeWorkspace(i); }}
-          onRemove={() => undefined}
-          onImport={() => undefined}
+          onRemove={path => { void handleRemove(path) }}
+          onImport={() => { void handleImport() }}
           onCreate={() => undefined}
           onOpenTemplate={() => undefined}
         />
