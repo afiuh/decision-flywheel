@@ -98,6 +98,8 @@ const readOperations: ReadOperations = {
 
 /** bash 沙箱：只能在实例目录内、只读命令（禁重定向与改文件命令）。 */
 const READ_ONLY_REFUSED = /\b(rm|rmdir|mv|cp|dd|shred|chmod|chown|truncate|touch|mkdir|ln|tee)\b/u
+/** git 写操作走 git 工具（带引导与 mutates 语义），bash 里禁掉，防止绕过工具无脑 add/commit/push。 */
+const GIT_WRITE_REFUSED = /\bgit\s+(init|add|commit|push|pull|fetch|remote|checkout|switch|reset|rebase|merge|stash|branch|tag|rm|mv)\b/u
 
 /** 唯一例外：只删实例目录 temp/ 下文件的 rm 命令（不允许多条命令、管道、替换）。 */
 function isTempOnlyRm(command: string, instanceDir: string): boolean {
@@ -142,6 +144,10 @@ function bashOperations(ctx: ToolCtx): BashOperations {
       }
       if (hasOutputRedirect(command)) {
         reject(new Error('bash 在沙箱内只允许只读命令：禁止输出重定向（写文件请用 write/edit）'))
+        return
+      }
+      if (GIT_WRITE_REFUSED.test(command)) {
+        reject(new Error('bash 在沙箱内不允许写 git（add/commit/push 等）：请用 git_commit / git_push 工具（它们有前置检查与范围约束）'))
         return
       }
       if (READ_ONLY_REFUSED.test(command) && !isTempOnlyRm(command, instanceDir)) {

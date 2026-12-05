@@ -1,7 +1,7 @@
 {
   "name": "sample",
   "version": 1,
-  "generatedAt": "2026-12-05T17:50:33.953Z",
+  "generatedAt": "2026-12-05T19:18:46.902Z",
   "note": "手写的样例实例：验证素体从数据文件读取提示词与工具集",
   "generators": {
     "general": "general-tools-v0",

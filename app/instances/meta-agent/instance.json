@@ -2,7 +2,7 @@
   "name": "meta-agent",
   "kind": "meta",
   "version": 1,
-  "generatedAt": "2026-12-05T17:50:33.437Z",
+  "generatedAt": "2026-12-05T19:18:46.334Z",
   "note": "通用问题框架的元智能体实例：把企业/岗位的问题长成决策网络，不替人做经营判断",
   "generators": {
     "prompt:identity": "identity-v0",

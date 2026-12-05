@@ -607,8 +607,18 @@
       "name": "git",
       "tools": [
         {
+          "name": "git_info",
+          "description": "检查 Git 环境：是否在仓库里、当前分支、remote 列表、上游/领先落后、未提交文件数。提交或推送前**先调用它**（决定是新建仓库、设 remote 还是直接提交）",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "impl": "git_info"
+        },
+        {
           "name": "git_status",
-          "description": "查看实例目录的 git 状态（git status --short；只读，不消耗解锁）",
+          "description": "查看工作区状态（git status --short；只读）。提交前先用它确认改动范围",
           "parameters": {
             "type": "object",
             "properties": {},
@@ -618,7 +628,7 @@
         },
         {
           "name": "git_diff",
-          "description": "查看实例目录的未提交差异（git diff --stat；只读，不消耗解锁）",
+          "description": "查看未提交差异（git diff --stat；只读）",
           "parameters": {
             "type": "object",
             "properties": {},
@@ -628,7 +638,7 @@
         },
         {
           "name": "git_log",
-          "description": "查看最近提交（git log --oneline -n 10；只读，不消耗解锁）",
+          "description": "查看最近提交（git log --oneline -n 10；只读）",
           "parameters": {
             "type": "object",
             "properties": {},
@@ -638,20 +648,48 @@
         },
         {
           "name": "git_commit",
-          "description": "提交实例目录的改动（git add -A + git commit -m；mutates：提交成功会解锁 delete 套件）",
+          "description": "提交**指定路径**的改动（git add -- <paths> + git commit -m）。前置：先 git_info/git_status 看清环境与改动范围；**不要无脑全量提交**（paths 必填，只提交你确认的路径）；提交成功会解锁 delete 套件",
           "parameters": {
             "type": "object",
             "properties": {
               "message": {
                 "type": "string",
                 "description": "提交说明（必填，写清这次改了什么）"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "要提交的路径列表（必填；相对实例目录或仓库内路径）"
               }
             },
             "required": [
-              "message"
+              "message",
+              "paths"
             ]
           },
           "impl": "git_commit",
+          "mutates": true
+        },
+        {
+          "name": "git_push",
+          "description": "推送当前分支到远程（显式操作）。**只在用户明确要求推送时使用**；推送前先 git_info 确认 remote/分支，并确认改动已提交",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "remote": {
+                "type": "string",
+                "description": "远程名（默认 origin）"
+              },
+              "branch": {
+                "type": "string",
+                "description": "分支名（默认当前分支）"
+              }
+            },
+            "required": []
+          },
+          "impl": "git_push",
           "mutates": true
         }
       ]
