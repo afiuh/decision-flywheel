@@ -52,7 +52,7 @@ function normalizeInstances(nodes: readonly IndexNode[]): IndexNode[] {
   // 不再有「实例」中间组：剥掉旧的动态组/旧实例项；动态标记保留（按 id 或已有标记，不依赖组名）
   const strip = (list: readonly IndexNode[]): IndexNode[] =>
     list
-      .filter(node => node.type !== 'instances' && !(node.dynamic === 'instances' && node.name === '实例'))
+      .filter(node => node.type !== 'instances' && !(node.dynamic === 'instances' && node.name === '实例') && !(node.type === 'chat' && node.instance === undefined))
       .map(node => ({ ...node, children: strip(node.children ?? []) }))
 
   const mark = (list: readonly IndexNode[]): IndexNode[] =>
