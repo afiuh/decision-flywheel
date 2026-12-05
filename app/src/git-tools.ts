@@ -124,7 +124,7 @@ export const GIT_TOOL_ENTRIES: Record<string, GitToolEntry> = {
       type: 'object',
       properties: {
         message: { type: 'string', description: '提交说明（必填，写清这次改了什么）' },
-        paths: { type: 'array', items: { type: 'string' }, description: '要提交的路径列表（必填；相对实例目录或仓库内路径）' },
+        paths: { type: 'string', description: '要提交的路径（必填；逗号或换行分隔，如 a.txt, src/b.ts；相对实例目录或仓库内路径）' },
       },
       required: ['message', 'paths'],
     },
@@ -136,8 +136,10 @@ export const GIT_TOOL_ENTRIES: Record<string, GitToolEntry> = {
       const record = (args ?? {}) as Record<string, unknown>
       const message = typeof record.message === 'string' ? record.message.trim() : ''
       if (message === '') throw new Error('git_commit 需要 message（提交说明）')
-      const paths = Array.isArray(record.paths) ? record.paths.filter((item): item is string => typeof item === 'string' && item !== '') : []
-      if (paths.length === 0) throw new Error('git_commit 需要 paths（要提交的路径列表；不要无脑全量提交）')
+      const paths = typeof record.paths === 'string'
+        ? record.paths.split(/[,，\n]/u).map(item => item.trim()).filter(item => item !== '')
+        : []
+      if (paths.length === 0) throw new Error('git_commit 需要 paths（要提交的路径，逗号或换行分隔；不要无脑全量提交）')
       runGit(dir, ['add', '--', ...paths])
       const staged = runGit(dir, ['diff', '--cached', '--name-only']).split('\n').filter(Boolean)
       if (staged.length === 0) return `这些路径没有可提交的改动：${paths.join('、')}`

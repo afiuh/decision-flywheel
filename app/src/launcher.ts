@@ -3,7 +3,7 @@
  * profile 根 cordis.yml 是空列表，树由同目录的 cordis.patch.yml 组成。
  */
 
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -25,7 +25,8 @@ import { extractSessionEvent, sessionSnapshot } from './hooks/session-view.ts'
 import { instancesFingerprint, readInstances } from './hooks/instances-view.ts'
 import { consumePendingCompression, runCompression } from './compress-tool.ts'
 import { createSessionManager } from './session-manager.ts'
-import { allocatePort, defaultRegistryFile, listInstances, registerInstance, unregisterInstance } from './instance-registry.ts'
+import { createInstanceManager } from './instance-manager.ts'
+import { createConversationStore } from './conversation-store.ts'
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
 const PROFILE_DIR = here('../profile')
@@ -98,30 +99,8 @@ if (typeof loadedInstance?.dir !== 'string') {
 }
 // ---- 创建 agent：demo = 跑一轮验证；live = 常驻，等自动任务触发 ----
 if (typeof loadedInstance?.dir === 'string') {
-// 会话事件日志（自研持久化，B 方案）：每会话 logs/conversations/<id>.jsonl；
-// 重启时读回事件作为 seed 重放（不依赖 dsh 内置存储）。
-const conversationDir = join(loadedInstance.dir, 'logs', 'conversations')
-mkdirSync(conversationDir, { recursive: true })
-const conversationFile = (id: string): string => join(conversationDir, `${id}.jsonl`)
-// 每会话最后已落盘的 seq（重启后从日志恢复；用于只增去重）
-const lastSeq = new Map<string, number>()
-function loadSeed(id: string): unknown[] {
-  try {
-    const events = readFileSync(conversationFile(id), 'utf8')
-      .split('\n')
-      .filter(line => line.trim() !== '')
-      .map(line => JSON.parse(line))
-    let maxSeq = -1
-    for (const event of events) {
-      const seq = Number((event as { seq?: unknown })?.seq)
-      if (Number.isFinite(seq) && seq > maxSeq) maxSeq = seq
-    }
-    lastSeq.set(id, maxSeq)
-    return events
-  } catch {
-    return []
-  }
-}
+// 会话事件存储（自研持久化，B 方案）：事件全量 append（seq 单调、不裁剪），seed 重放恢复。
+const conversations = createConversationStore(join(loadedInstance.dir, 'logs', 'conversations'))
 
 const manager = await createSessionManager({
   // 固定主会话 id：重启后用同一 id 从持久化存储恢复历史
@@ -130,7 +109,7 @@ const manager = await createSessionManager({
     const agents = ctx.get('agents') as any
     const agentOptions = { provider: 'deepseek-official', model: 'deepseek-flash' }
     // 自研持久化（B）：从会话事件日志读 seed，重放历史（不依赖 dsh 存储）
-    const seed = loadSeed(id)
+    const seed = conversations.loadSeed(id)
     if (seed.length > 0) console.log('[aih][session] 用事件日志恢复会话:', id, `（${String(seed.length)} 条事件）`)
     const created = await agents.create({ sessionId: id, ...(seed.length > 0 ? { seed } : {}), agentOptions })
     await (ctx.get('aihUnlock') as any)?.ensureSession?.(id)
@@ -178,16 +157,16 @@ if (mode === 'live') {
       if (events) console.log('[aih][trace] 事件数', events.length, '最近：', events.slice(-4).map((event) => event.type).join(','))
     }, 2_000)
     : undefined
-  // 数据出口（10）：可复用管线 —— 每条通道只注册「快照 + 命令」，业务边界都在 hook 里
-  const registry = { file: defaultRegistryFile(here('..')) }
+  // 实例管理器：端口固定（注册表既有 > 新分配）、健康校正、登记/注销统一入口
+  const instances = createInstanceManager(here('..'))
+  const corrected = instances.reconcile()
+  if (corrected.length > 0) console.log('[aih][registry] 健康校正（pid 已死 → offline）：', corrected.join('、'))
   const instanceName = basename(loadedInstance.dir)
-  // 子侧兜底：AIH_HOOK_PORT 若已被别的 running 实例占用（dir 不同），不硬用，改走 allocatePort。
-  // 这样即使父进程还是旧代码（把端口环境变量传下来），新起的子进程也不会撞端口。
-  const wanted = process.env.AIH_HOOK_PORT !== undefined ? Number(process.env.AIH_HOOK_PORT) : undefined
-  const taken = wanted !== undefined && listInstances(registry).some(entry =>
-    entry.status === 'running' && entry.port === wanted && entry.dir !== loadedInstance.dir)
-  const hookPort = wanted !== undefined && !Number.isNaN(wanted) && !taken ? wanted : allocatePort(registry)
-  registerInstance(registry, { name: instanceName, dir: loadedInstance.dir, port: hookPort, pid: process.pid })
+  const hookPort = instances.resolvePort(
+    instanceName,
+    process.env.AIH_HOOK_PORT !== undefined ? Number(process.env.AIH_HOOK_PORT) : undefined,
+  )
+  instances.register({ name: instanceName, dir: loadedInstance.dir, port: hookPort, pid: process.pid })
   console.log(`[aih][registry] 已登记实例 ${instanceName} → 端口 ${String(hookPort)}（pid ${String(process.pid)}）`)
   const pipe = startPipeHub({ port: hookPort })
   // 每会话一条 chat 通道（chat.<sessionId>）：快照读该会话历史、命令投递到该会话
@@ -237,34 +216,21 @@ if (mode === 'live') {
   })
   // instances 通道：快照直接读注册表文件（实时），内容变了轮询推 set
   pipe.register('instances', {
-    snapshot: () => readInstances(registry.file),
+    snapshot: () => readInstances(instances.file),
     onCommand: () => ({ v: 1, ok: false, error: 'instances 通道只读' }),
   })
-  let instancesPrint = instancesFingerprint(readInstances(registry.file))
+  let instancesPrint = instancesFingerprint(readInstances(instances.file))
   const instancesTimer = setInterval(() => {
-    const items = readInstances(registry.file)
+    const items = readInstances(instances.file)
     const print = instancesFingerprint(items)
     if (print === instancesPrint) return
     instancesPrint = print
     pipe.broadcast('instances', 'set', { snapshot: true, items })
   }, 2_000)
-  // 自研持久化（只增不减，像 seq 与 surface 的关系）：
-  // - 日志记录全量事件，seq 单调递增；压缩只改 surface（会话视图），日志不裁剪、不覆盖；
-  // - seed 重放不会重复写：按每会话最后 seq 去重（重启后从日志文件恢复 lastSeq）。
+  // 自研持久化（只增不减，像 seq 与 surface 的关系）：事件全量 append、按 seq 去重；压缩只改 surface
   const unsubscribeLog = ctx.on('session/event', (session, event) => {
     const id = String((session as { id?: unknown })?.id ?? '')
-    if (id === '') return
-    const seq = Number((event as { seq?: unknown })?.seq)
-    if (Number.isFinite(seq)) {
-      const prev = lastSeq.get(id) ?? -1
-      if (seq <= prev) return
-      lastSeq.set(id, seq)
-    }
-    try {
-      appendFileSync(conversationFile(id), `${JSON.stringify(event)}\n`)
-    } catch (error) {
-      console.error('[aih][log] 会话事件写盘失败：', String((error as Error)?.message ?? error))
-    }
+    if (id !== '') conversations.append(id, event)
   })
   const unsubscribeChat = ctx.on('session/event', (session, event) => {
     const id = String((session as { id?: unknown })?.id ?? '')
@@ -328,7 +294,7 @@ if (mode === 'live') {
       if (typeof unsubscribeSession === 'function') unsubscribeSession()
       if (typeof unsubscribeCompress === 'function') unsubscribeCompress()
       if (typeof unsubscribeStream === 'function') unsubscribeStream()
-      unregisterInstance(registry, instanceName)
+      instances.unregister(instanceName)
       clearInterval(instancesTimer)
       if (trace !== undefined) clearInterval(trace)
       resolve()
