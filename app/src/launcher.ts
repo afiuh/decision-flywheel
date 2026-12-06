@@ -102,6 +102,13 @@ if (typeof loadedInstance?.dir === 'string') {
 // 会话事件存储（自研持久化，B 方案）：事件全量 append（seq 单调、不裁剪），seed 重放恢复。
 const conversations = createConversationStore(join(loadedInstance.dir, 'logs', 'conversations'))
 
+// 会话事件日志：必须在本进程创建会话之前订阅——否则会话创建/启动时的 splice 事件会漏，
+// 导致 seed 重放时 seq 断档（dsh 要求 seed 从 0 连续）。
+const unsubscribeLog = ctx.on('session/event', (session, event) => {
+  const id = String((session as { id?: unknown })?.id ?? '')
+  if (id !== '') conversations.append(id, event)
+})
+
 const manager = await createSessionManager({
   // 固定主会话 id：重启后用同一 id 从持久化存储恢复历史
   initialId: 'aih-main',
@@ -227,11 +234,6 @@ if (mode === 'live') {
     instancesPrint = print
     pipe.broadcast('instances', 'set', { snapshot: true, items })
   }, 2_000)
-  // 自研持久化（只增不减，像 seq 与 surface 的关系）：事件全量 append、按 seq 去重；压缩只改 surface
-  const unsubscribeLog = ctx.on('session/event', (session, event) => {
-    const id = String((session as { id?: unknown })?.id ?? '')
-    if (id !== '') conversations.append(id, event)
-  })
   const unsubscribeChat = ctx.on('session/event', (session, event) => {
     const id = String((session as { id?: unknown })?.id ?? '')
     if (id === '') return
