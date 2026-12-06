@@ -6,7 +6,7 @@
  * - 压缩只改 surface（会话视图），日志不裁剪、不覆盖。
  */
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export interface ConversationStore {
@@ -24,6 +24,8 @@ export interface ConversationStore {
    * 只在启动时（无并发写入）调用；返回修复的条数。
    */
   normalize(sessionId: string): number
+  /** 列出本实例的所有会话 id（按日志文件修改时间倒序；最新在前）。 */
+  listSessions(): string[]
 }
 
 export function createConversationStore(dir: string): ConversationStore {
@@ -108,6 +110,17 @@ export function createConversationStore(dir: string): ConversationStore {
       writeFileSync(path, events.map(event => `${JSON.stringify(event)}\n`).join(''))
       lastSeq.set(sessionId, events.length - 1)
       return changed
+    },
+    listSessions(): string[] {
+      try {
+        return readdirSync(dir)
+          .filter(name => name.endsWith('.jsonl'))
+          .map(name => ({ name, mtime: statSync(join(dir, name)).mtimeMs }))
+          .sort((a, b) => b.mtime - a.mtime)
+          .map(entry => entry.name.slice(0, -'.jsonl'.length))
+      } catch {
+        return []
+      }
     },
   }
 }

@@ -55,6 +55,17 @@ export async function createSessionManager(options: SessionManagerOptions): Prom
 
   const nextId = (): string => `aih-${String(now())}-${Math.random().toString(36).slice(2, 6)}`
 
+  /** 恢复一个已存在的会话（重启后按日志 seed 重放重建 agent；不设为 active）。 */
+  async function restore(sessionId: string): Promise<boolean> {
+    if (agents.has(sessionId)) return false
+    const agent = await options.createAgent(sessionId)
+    agents.set(sessionId, agent)
+    order.push(sessionId)
+    createdAt.set(sessionId, options.now?.() ?? Date.now())
+    options.log?.(`[aih][session] 已恢复会话：${sessionId}`)
+    return true
+  }
+
   async function create(initialId?: string): Promise<string> {
     const previous = activeId
     const id = initialId ?? nextId()
@@ -70,6 +81,7 @@ export async function createSessionManager(options: SessionManagerOptions): Prom
   await create(options.initialId ?? 'aih-main')
 
   return {
+    restore,
     active: () => activeId,
     currentAgent: () => {
       const agent = agents.get(activeId)

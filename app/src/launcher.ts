@@ -167,6 +167,15 @@ if (mode === 'live') {
       if (events) console.log('[aih][trace] 事件数', events.length, '最近：', events.slice(-4).map((event) => event.type).join(','))
     }, 2_000)
     : undefined
+  // 重启恢复所有会话：启动时扫描会话日志，除主会话外逐个 seed 重放恢复（单个失败跳过）
+  for (const sessionId of conversations.listSessions()) {
+    if (sessionId === 'aih-main') continue
+    try {
+      await manager.restore(sessionId)
+    } catch (error) {
+      console.error('[aih][session] 恢复会话失败（跳过）:', sessionId, String((error as Error)?.message ?? error).slice(0, 160))
+    }
+  }
   // 实例管理器：端口固定（注册表既有 > 新分配）、健康校正、登记/注销统一入口
   const instances = createInstanceManager(here('..'))
   const corrected = instances.reconcile()
@@ -191,6 +200,8 @@ if (mode === 'live') {
       onCommand: (body) => createChatSend({ followup: (message) => { manager.agentFor(sessionId)?.followup(message) } }).command(body),
     })
   }
+  // 每个会话一条 chat 通道（含启动时恢复的会话；active 也在其中）
+  for (const entry of manager.list()) registerChatChannel(entry.id)
   registerChatChannel(manager.active())
   // 兼容通道：chat.messages = 活跃会话（旧前端）
   pipe.register('chat.messages', {
