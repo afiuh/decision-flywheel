@@ -178,8 +178,9 @@ if (mode === 'live') {
   }
   // 实例管理器：端口固定（注册表既有 > 新分配）、健康校正、登记/注销统一入口
   const instances = createInstanceManager(here('..'))
-  const corrected = instances.reconcile()
+  const { corrected, removed } = instances.reconcile()
   if (corrected.length > 0) console.log('[aih][registry] 健康校正（pid 已死 → offline）：', corrected.join('、'))
+  if (removed.length > 0) console.log('[aih][registry] 已移除失效目录记录（改名/删除）：', removed.join('、'))
   const instanceName = basename(loadedInstance.dir)
   const hookPort = instances.resolvePort(
     instanceName,

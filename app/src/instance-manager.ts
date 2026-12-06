@@ -28,8 +28,11 @@ export interface InstanceManager {
   find(name: string): InstanceEntry | undefined
   /** 解析实例端口：显式覆盖（未被其他 running 实例占用时）> 注册表既有（按目录）> 新分配。 */
   resolvePort(name: string, dir: string, explicit?: number): number
-  /** 健康校正：running 但 pid 已不存在的记录 → offline；返回被校正的实例名。 */
-  reconcile(): string[]
+  /**
+   * 健康校正：running 但 pid 已不存在的记录 → offline；目录已不存在的记录（目录改名/删除）→ 移除。
+   * 返回被校正与被移除的实例名。
+   */
+  reconcile(): { corrected: string[]; removed: string[] }
   /** 登记（同名替换）。 */
   register(entry: { name: string; dir: string; port: number; pid: number }): void
   /** 标记下线。 */
@@ -58,16 +61,19 @@ export function createInstanceManager(appDir: string): InstanceManager {
       // 新实例：首次分配后固化
       return allocatePort({ file })
     },
-    reconcile(): string[] {
+    reconcile(): { corrected: string[]; removed: string[] } {
       const entries = listInstances({ file })
-      const corrected = entries
+      // 目录已不存在（改名/删除）→ 移除记录；目录还在但 pid 已死 → offline
+      const removed = entries.filter(entry => !existsSync(entry.dir)).map(entry => entry.name)
+      const alive = entries.filter(entry => existsSync(entry.dir))
+      const corrected = alive
         .filter(entry => entry.status === 'running' && entry.pid !== undefined && !existsSync(`/proc/${String(entry.pid)}`))
         .map(entry => entry.name)
-      if (corrected.length > 0) {
-        const instances = entries.map(entry => (corrected.includes(entry.name) ? { ...entry, status: 'offline' as const } : entry))
+      const instances = alive.map(entry => (corrected.includes(entry.name) ? { ...entry, status: 'offline' as const } : entry))
+      if (corrected.length > 0 || removed.length > 0) {
         saveRegistry({ file }, { version: 1, instances })
       }
-      return corrected
+      return { corrected, removed }
     },
     register(entry): void {
       registerInstance({ file }, entry)
