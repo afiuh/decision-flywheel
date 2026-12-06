@@ -55,21 +55,23 @@ export function saveRegistry(options: RegistryOptions, registry: InstanceRegistr
   renameSync(temp, options.file)
 }
 
-/** 登记实例（同名替换；status 默认 running）。 */
+/** 登记实例（**按目录唯一**：同目录替换、不同目录的同名实例可共存；status 默认 running）。 */
 export function registerInstance(options: RegistryOptions, entry: InstanceEntry): InstanceRegistry {
   const registry = loadRegistry(options)
   const next: InstanceEntry = { status: 'running', ...entry, startedAt: entry.startedAt ?? Date.now() }
-  const instances = registry.instances.filter(existing => existing.name !== entry.name)
+  const instances = registry.instances.filter(existing => existing.dir !== entry.dir)
   instances.push(next)
   const updated: InstanceRegistry = { version: 1, instances }
   saveRegistry(options, updated)
   return updated
 }
 
-/** 标记实例下线（记录保留，可查历史）。 */
-export function unregisterInstance(options: RegistryOptions, name: string): InstanceRegistry {
+/** 标记实例下线（按目录匹配；记录保留，可查历史）。 */
+export function unregisterInstance(options: RegistryOptions, key: string): InstanceRegistry {
   const registry = loadRegistry(options)
-  const instances = registry.instances.map(entry => (entry.name === name ? { ...entry, status: 'offline' as const } : entry))
+  const instances = registry.instances.map(entry => (
+    entry.dir === key || entry.name === key ? { ...entry, status: 'offline' as const } : entry
+  ))
   const updated: InstanceRegistry = { version: 1, instances }
   saveRegistry(options, updated)
   return updated
@@ -79,8 +81,10 @@ export function listInstances(options: RegistryOptions): readonly InstanceEntry[
   return loadRegistry(options).instances
 }
 
-export function findInstance(options: RegistryOptions, name: string): InstanceEntry | undefined {
-  return loadRegistry(options).instances.find(entry => entry.name === name)
+/** 查找实例：优先按目录，其次按名字（同名实例请传目录）。 */
+export function findInstance(options: RegistryOptions, key: string): InstanceEntry | undefined {
+  const entries = loadRegistry(options).instances
+  return entries.find(entry => entry.dir === key) ?? entries.find(entry => entry.name === key)
 }
 
 /** 分配端口：从 base 起按 step 递增，跳过 running 实例已占用的端口。 */

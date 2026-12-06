@@ -26,8 +26,8 @@ export interface InstanceManager {
   list(): InstanceEntry[]
   /** 按实例名找记录。 */
   find(name: string): InstanceEntry | undefined
-  /** 解析实例端口：显式覆盖（未被其他 running 实例占用时）> 注册表既有 > 新分配。 */
-  resolvePort(name: string, explicit?: number): number
+  /** 解析实例端口：显式覆盖（未被其他 running 实例占用时）> 注册表既有（按目录）> 新分配。 */
+  resolvePort(name: string, dir: string, explicit?: number): number
   /** 健康校正：running 但 pid 已不存在的记录 → offline；返回被校正的实例名。 */
   reconcile(): string[]
   /** 登记（同名替换）。 */
@@ -43,15 +43,18 @@ export function createInstanceManager(appDir: string): InstanceManager {
     file,
     list: () => [...listInstances({ file })],
     find: (name) => findInstance({ file }, name),
-    resolvePort(name: string, explicit?: number): number {
+    resolvePort(name: string, dir: string, explicit?: number): number {
       const entries = listInstances({ file })
       if (explicit !== undefined && Number.isFinite(explicit) && explicit > 0) {
-        const taken = entries.find(entry => entry.status === 'running' && entry.port === explicit && entry.name !== name)
+        const taken = entries.find(entry => entry.status === 'running' && entry.port === explicit && entry.dir !== dir)
         if (taken === undefined) return explicit
       }
-      // 既有记录：端口固定沿用（重启不漂移）
-      const existing = entries.find(entry => entry.name === name)
-      if (existing !== undefined) return existing.port
+      // 既有记录（按目录）：端口固定沿用（重启不漂移）；被其他 running 实例占用则自分配
+      const existing = entries.find(entry => entry.dir === dir)
+      if (existing !== undefined) {
+        const conflict = entries.some(entry => entry.status === 'running' && entry.port === existing.port && entry.dir !== dir)
+        return conflict ? allocatePort({ file }) : existing.port
+      }
       // 新实例：首次分配后固化
       return allocatePort({ file })
     },

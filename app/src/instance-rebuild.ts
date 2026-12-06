@@ -69,9 +69,9 @@ export async function rebuildInstance(options: RebuildOptions): Promise<RebuildR
   const file = registryFile(options.appDir)
 
   // 1) 停旧进程（只处理 running 且有 pid 的）
-  const entry = (await import('./instance-registry.ts')).findInstance({ file }, name)
+  const entry = (await import('./instance-registry.ts')).findInstance({ file }, options.dir)
   await stopInstance(entry, options.stopTimeoutMs ?? 10_000, log)
-  unregisterInstance({ file }, name)
+  unregisterInstance({ file }, options.dir)
 
   // 2) 重生成（--force：允许母体升级后重建；生成器自带锁与快照保护）
   const generated: string[] = []

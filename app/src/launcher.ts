@@ -183,6 +183,7 @@ if (mode === 'live') {
   const instanceName = basename(loadedInstance.dir)
   const hookPort = instances.resolvePort(
     instanceName,
+    loadedInstance.dir,
     process.env.AIH_HOOK_PORT !== undefined ? Number(process.env.AIH_HOOK_PORT) : undefined,
   )
   instances.register({ name: instanceName, dir: loadedInstance.dir, port: hookPort, pid: process.pid })
@@ -310,7 +311,7 @@ if (mode === 'live') {
       if (typeof unsubscribeSession === 'function') unsubscribeSession()
       if (typeof unsubscribeCompress === 'function') unsubscribeCompress()
       if (typeof unsubscribeStream === 'function') unsubscribeStream()
-      instances.unregister(instanceName)
+      instances.unregister(loadedInstance.dir)
       clearInterval(instancesTimer)
       if (trace !== undefined) clearInterval(trace)
       resolve()
