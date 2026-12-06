@@ -116,6 +116,9 @@ const manager = await createSessionManager({
     const agents = ctx.get('agents') as any
     const agentOptions = { provider: 'deepseek-official', model: 'deepseek-flash' }
     // 自研持久化（B）：从会话事件日志读 seed，重放历史（不依赖 dsh 存储）
+    // 启动前修复：日志 seq 若有跳号（dsh 事件流自身会跳号），重编号+引用映射，保证 seed 能通过
+    const fixed = conversations.normalize(id)
+    if (fixed > 0) console.log('[aih][session] 已修复日志 seq（重编号）:', id, fixed, '条')
     const seed = conversations.loadSeed(id)
     if (seed.length > 0) console.log('[aih][session] 用事件日志恢复会话:', id, `（${String(seed.length)} 条事件）`)
     const created = await agents.create({ sessionId: id, ...(seed.length > 0 ? { seed } : {}), agentOptions })
