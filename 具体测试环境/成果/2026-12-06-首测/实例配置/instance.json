@@ -1,0 +1,26 @@
+{
+  "name": "椰风小岛-选品执行",
+  "kind": "instance",
+  "version": 1,
+  "generatedAt": "2026-12-05T17:50:35.450Z",
+  "note": "椰风小岛（3 人跨境店，亚马逊美国站，家居收纳小件）的选品与上架执行岗。日常由小林操作，AI 辅助；阿强只做拍板，不再手工算表。：按「椰风小岛」网络的规则与公式，独立产出每一期选品单（备货量/定价/上架时间/依据），回答上架执行中的判断问题，并在执行出现偏差时把偏差回到对应网络节点，使下一期不必重来、不必每次问阿强。",
+  "network": "椰风小岛",
+  "generators": {
+    "order": "order-v0",
+    "state": "state-v0",
+    "unlock": "unlock-v0",
+    "general-read": "general-read-v0",
+    "general-write": "general-write-v0",
+    "sandbox": "general-write-v0",
+    "network-read": "network-read-tools-v0",
+    "network-write": "network-write-tools-v0",
+    "automation": "automation-v0",
+    "prompt:identity": "identity-v0",
+    "prompt:notes": "notes-v0",
+    "prompt:index": "index-segment-v0",
+    "git": "git-tools-v0",
+    "delete": "delete-tools-v0",
+    "renderer": "renderer-tools-v0",
+    "compress": "compress-tools-v0"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "instances": [
+    {
+      "status": "offline",
+      "name": "演示-店长",
+      "dir": "/mnt/data/工作区/项目/构造中/AI黑客松比赛/app/instances/演示-店长",
+      "port": 7360,
+      "pid": 554227,
+      "startedAt": 1796482805539
+    },
+    {
+      "status": "offline",
+      "name": "sample",
+      "dir": "/mnt/data/工作区/项目/构造中/AI黑客松比赛/app/instances/sample",
+      "port": 7350,
+      "pid": 555135,
+      "startedAt": 1796483078467
+    },
+    {
+      "status": "offline",
+      "name": "样例企业-店长",
+      "dir": "/mnt/data/工作区/项目/构造中/AI黑客松比赛/app/instances/样例企业-店长",
+      "port": 7360,
+      "pid": 555497,
+      "startedAt": 1796483238268
+    },
+    {
+      "status": "offline",
+      "name": "椰风小岛-选品执行",
+      "dir": "/mnt/data/工作区/项目/构造中/AI黑客松比赛/具体测试环境/runtime/instances/椰风小岛-选品执行",
+      "port": 7361,
+      "pid": 593765,
+      "startedAt": 1796491489736
+    },
+    {
+      "status": "running",
+      "name": "meta-agent",
+      "dir": "/mnt/data/工作区/项目/构造中/AI黑客松比赛/app/instances/meta-agent",
+      "port": 7350,
+      "pid": 608230,
+      "startedAt": 1796492801596
+    }
+  ]
+}

@@ -31,12 +31,15 @@ __pycache__/
 # 原始数据（下载物，不进 git；见 data-raw/README）
 data-raw/
 
-# 测试环境（不随作品提交）
-具体测试环境/
-
 # 实例运行时数据（日志/提问/临时/状态/注册表）——只提交配置与网络
 app/instances/*/logs/
 app/instances/*/ask/
 app/instances/*/temp/
 app/instances/*/automation.state.json
 app/instances/registry.json
+
+# 测试环境运行时数据（提交测试环境本身，但排除日志/提问/临时/状态）
+具体测试环境/runtime/instances/*/logs/
+具体测试环境/runtime/instances/*/ask/
+具体测试环境/runtime/instances/*/temp/
+具体测试环境/runtime/instances/*/automation.state.json

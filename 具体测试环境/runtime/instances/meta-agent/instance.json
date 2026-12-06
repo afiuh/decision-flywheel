@@ -1,0 +1,28 @@
+{
+  "name": "meta-agent",
+  "kind": "meta",
+  "version": 1,
+  "generatedAt": "2026-12-05T19:21:07.762Z",
+  "note": "通用问题框架的元智能体实例：把企业/岗位的问题长成决策网络，不替人做经营判断",
+  "generators": {
+    "prompt:identity": "identity-v0",
+    "prompt:notes": "notes-v0",
+    "prompt:index": "index-segment-v0",
+    "network": "network-tools-v0",
+    "general": "general-tools-v0",
+    "dsh-profile": "profile-v0",
+    "network-read": "network-read-tools-v0",
+    "network-write": "network-write-tools-v0",
+    "order": "order-v0",
+    "state": "state-v0",
+    "unlock": "unlock-v0",
+    "sandbox": "general-write-v0",
+    "automation": "automation-v0",
+    "general-write": "general-write-v0",
+    "general-read": "general-read-v0",
+    "compress": "compress-tools-v0",
+    "git": "git-tools-v0",
+    "delete": "delete-tools-v0",
+    "renderer": "renderer-tools-v0"
+  }
+}

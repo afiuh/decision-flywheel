@@ -1,0 +1,26 @@
+{
+  "name": "椰风小岛-运营接手2",
+  "kind": "instance",
+  "version": 1,
+  "generatedAt": "2026-12-05T18:14:00.046Z",
+  "note": "椰风小岛（3 人跨境电商小店）的运营接手人：接老员工手上\"算表 + 判断\"的那部分活。按网络的七个一级节点出具体东西——单件经济表、库存天数与清仓清单、备货单与倒排表、报价归一表与到岸成本、listing 事实表与标准回话、差评与退款分流、交接清单——并把每个判断的依据指到网络节点上。不替人拍板：下单、清仓降价、换供应商、加人，一律交人。：每期交出一套可复算、可验收的决策包（单位经济表 + 清仓与停补清单 + 备货倒排表 + 现金计划 + 事实表修正清单 + 未回邮件处置），每个数字都能从 business-data 原始表复算，每个结论都能指回网络节点，拿不准的标\"推断，要人确认\"并停下问人。",
+  "network": "椰风小岛",
+  "generators": {
+    "order": "order-v0",
+    "state": "state-v0",
+    "unlock": "unlock-v0",
+    "general-read": "general-read-v0",
+    "general-write": "general-write-v0",
+    "sandbox": "general-write-v0",
+    "compress": "compress-tools-v0",
+    "git": "git-tools-v0",
+    "delete": "delete-tools-v0",
+    "renderer": "renderer-tools-v0",
+    "network-read": "network-read-tools-v0",
+    "network-write": "network-write-tools-v0",
+    "automation": "automation-v0",
+    "prompt:identity": "identity-v0",
+    "prompt:notes": "notes-v0",
+    "prompt:index": "index-network-v0"
+  }
+}
