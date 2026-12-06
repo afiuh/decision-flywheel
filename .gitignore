@@ -43,3 +43,6 @@ app/instances/registry.json
 具体测试环境/runtime/instances/*/ask/
 具体测试环境/runtime/instances/*/temp/
 具体测试环境/runtime/instances/*/automation.state.json
+
+# 前端渲染器导入缓存（本地绝对路径，不入库）
+web-kit/.network-projects.json

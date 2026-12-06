@@ -657,11 +657,8 @@
                 "description": "提交说明（必填，写清这次改了什么）"
               },
               "paths": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "要提交的路径列表（必填；相对实例目录或仓库内路径）"
+                "type": "string",
+                "description": "要提交的路径（必填；逗号或换行分隔，如 a.txt, src/b.ts；相对实例目录或仓库内路径）"
               }
             },
             "required": [
