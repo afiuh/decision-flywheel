@@ -178,6 +178,18 @@ turn/end
 
 ## 7. 如何运行
 
+**一键启动（推荐）**：
+
+```bash
+./start-all.sh            # 启动所有未运行的实例 + 前端（已在跑的一律跳过，不杀不重启）
+./start-all.sh --dry-run  # 只看计划
+./start-all.sh --no-frontend
+```
+
+前端（5310）读 instances 通道，自动包含所有实例的对话。
+
+**手动逐个启动**：
+
 ```bash
 # 1) 元智能体（7350）
 set -a; . ./.env; set +a
