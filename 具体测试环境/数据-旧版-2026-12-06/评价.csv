@@ -1,0 +1,367 @@
+﻿order_id,sku,star,date,issue_type,text,source
+KF100017,KF-07,5,2026-09-07,,Works great in my kitchen.,buyer
+KF100043,KF-01,4,2026-09-07,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100047,KF-04,5,2026-09-07,,"Good quality, fits well.",buyer
+KF100074,KF-13,5,2026-09-08,,"Perfect size, arrived fast.",buyer
+KF100078,KF-01,5,2026-09-08,,"Good quality, fits well.",buyer
+KF100104,KF-05,5,2026-09-08,,Solid for the price. Would buy again.,buyer
+KF100136,KF-11,1,2026-09-09,到货破损,Arrived cracked.,buyer
+KF100159,KF-15,5,2026-09-09,,Works great in my kitchen.,buyer
+KF100168,KF-14,1,2026-09-09,质量问题,"Feels flimsy, not worth the price.",buyer
+KF100173,KF-02,5,2026-09-09,,"Perfect size, arrived fast.",buyer
+KF100236,KF-05,3,2026-09-10,,"Does the job, packaging was dented.",buyer
+KF100247,KF-07,3,2026-09-10,,"It's okay, a bit smaller than expected.",buyer
+KF100265,KF-02,5,2026-09-10,,"Perfect size, arrived fast.",buyer
+KF100268,KF-09,3,2026-09-10,,"Does the job, packaging was dented.",buyer
+KF100273,KF-10,5,2026-09-10,,Solid for the price. Would buy again.,buyer
+KF100288,KF-02,5,2026-09-11,,"Perfect size, arrived fast.",buyer
+KF100289,KF-05,2,2026-09-11,配件缺失,Missing two pieces in the set.,buyer
+KF100298,KF-07,5,2026-09-11,,"Good quality, fits well.",buyer
+KF100300,KF-07,4,2026-09-11,,Exactly what I needed for my drawers.,buyer
+KF100324,KF-02,5,2026-09-11,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100348,KF-02,5,2026-09-11,,Solid for the price. Would buy again.,buyer
+KF100385,KF-13,4,2026-09-12,,"Perfect size, arrived fast.",buyer
+KF100406,KF-03,2,2026-09-12,质量问题,Broken after two weeks.,buyer
+KF100416,KF-05,5,2026-09-12,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100428,KF-01,4,2026-09-12,,Exactly what I needed for my drawers.,buyer
+KF100440,KF-02,5,2026-09-13,,Works great in my kitchen.,buyer
+KF100447,KF-06,4,2026-09-13,,Exactly what I needed for my drawers.,buyer
+KF100484,KF-02,5,2026-09-13,,"Good quality, fits well.",buyer
+KF100488,KF-01,3,2026-09-13,,"It's okay, a bit smaller than expected.",buyer
+KF100546,KF-01,5,2026-09-14,,"Good quality, fits well.",buyer
+KF100579,KF-05,4,2026-09-15,,Works great in my kitchen.,buyer
+KF100593,KF-07,5,2026-09-15,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100614,KF-03,5,2026-09-15,,Exactly what I needed for my drawers.,buyer
+KF100638,KF-11,1,2026-09-15,尺寸/描述不符,Smaller than the listing says.,buyer
+KF100641,KF-09,1,2026-09-16,质量问题,The plastic cracked on first use.,buyer
+KF100653,KF-10,3,2026-09-16,,"Does the job, packaging was dented.",buyer
+KF100668,KF-12,2,2026-09-16,到货破损,Box was crushed and one piece was broken.,buyer
+KF100676,KF-12,5,2026-09-16,,Exactly what I needed for my drawers.,buyer
+KF100684,KF-11,5,2026-09-16,,Solid for the price. Would buy again.,buyer
+KF100687,KF-08,4,2026-09-16,,Exactly what I needed for my drawers.,buyer
+KF100728,KF-04,5,2026-09-17,,"Good quality, fits well.",buyer
+KF100742,KF-14,1,2026-09-17,买错/不想要,Changed my mind.,buyer
+KF100753,KF-15,4,2026-09-17,,"Perfect size, arrived fast.",buyer
+KF100771,KF-13,5,2026-09-17,,Exactly what I needed for my drawers.,buyer
+KF100809,KF-02,1,2026-09-18,质量问题,Broken after two weeks.,buyer
+KF100821,KF-15,1,2026-09-18,尺寸/描述不符,Size does not match the description.,buyer
+KF100823,KF-08,4,2026-09-18,,Works great in my kitchen.,buyer
+KF100833,KF-11,5,2026-09-18,,Exactly what I needed for my drawers.,buyer
+KF100849,KF-01,5,2026-09-18,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100879,KF-10,4,2026-09-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100884,KF-09,5,2026-09-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100898,KF-07,4,2026-09-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF100939,KF-12,1,2026-09-20,质量问题,"Feels flimsy, not worth the price.",buyer
+KF100963,KF-07,1,2026-09-20,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF100980,KF-01,5,2026-09-20,,Solid for the price. Would buy again.,buyer
+KF100982,KF-01,3,2026-09-20,,"It's okay, a bit smaller than expected.",buyer
+KF100984,KF-04,5,2026-09-20,,Works great in my kitchen.,buyer
+KF101007,KF-02,5,2026-09-21,,Solid for the price. Would buy again.,buyer
+KF101040,KF-01,5,2026-09-21,,"Perfect size, arrived fast.",buyer
+KF101065,KF-01,5,2026-09-22,,"Good quality, fits well.",buyer
+KF101080,KF-09,5,2026-09-22,,"Perfect size, arrived fast.",buyer
+KF101090,KF-05,1,2026-09-22,配件缺失,Only got 3 of 4 pieces.,buyer
+KF101119,KF-07,5,2026-09-22,,"Good quality, fits well.",buyer
+KF101128,KF-01,5,2026-09-22,,"Good quality, fits well.",buyer
+KF101140,KF-07,1,2026-09-23,物流太慢,Took almost a month to arrive.,buyer
+KF101157,KF-07,5,2026-09-23,,"Good quality, fits well.",buyer
+KF101179,KF-13,4,2026-09-23,,Works great in my kitchen.,buyer
+KF101195,KF-04,1,2026-09-23,买错/不想要,Not what I was looking for.,buyer
+KF101219,KF-03,5,2026-09-24,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101236,KF-11,5,2026-09-24,,"Perfect size, arrived fast.",buyer
+KF101254,KF-15,5,2026-09-24,,"Good quality, fits well.",buyer
+KF101269,KF-10,1,2026-09-25,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF101352,KF-03,5,2026-09-26,,"Perfect size, arrived fast.",buyer
+KF101375,KF-08,5,2026-09-26,,"Good quality, fits well.",buyer
+KF101428,KF-07,5,2026-09-27,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101456,KF-02,5,2026-09-27,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101471,KF-01,3,2026-09-27,,"It's okay, a bit smaller than expected.",buyer
+KF101495,KF-03,5,2026-09-28,,"Perfect size, arrived fast.",buyer
+KF101513,KF-07,5,2026-09-28,,"Perfect size, arrived fast.",buyer
+KF101519,KF-04,5,2026-09-28,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101667,KF-01,4,2026-09-30,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101669,KF-03,5,2026-09-30,,Works great in my kitchen.,buyer
+KF101686,KF-09,4,2026-09-30,,Works great in my kitchen.,buyer
+KF101695,KF-04,5,2026-10-01,,"Sturdy and lightweight, easy to assemble.",buyer
+KF101705,KF-01,5,2026-10-01,,Exactly what I needed for my drawers.,buyer
+KF101707,KF-02,3,2026-10-01,,Decent but the plastic feels thin.,buyer
+KF101715,KF-03,3,2026-10-01,,Decent but the plastic feels thin.,buyer
+KF101738,KF-03,2,2026-10-01,质量问题,"Feels flimsy, not worth the price.",buyer
+KF101747,KF-06,5,2026-10-01,,Exactly what I needed for my drawers.,buyer
+KF101760,KF-10,3,2026-10-01,,"Does the job, packaging was dented.",buyer
+KF101798,KF-03,5,2026-10-02,,"Good quality, fits well.",buyer
+KF101807,KF-14,5,2026-10-02,,Exactly what I needed for my drawers.,buyer
+KF101817,KF-01,5,2026-10-02,,"Good quality, fits well.",buyer
+KF101824,KF-09,5,2026-10-02,,Works great in my kitchen.,buyer
+KF101837,KF-01,5,2026-10-03,,Exactly what I needed for my drawers.,buyer
+KF101842,KF-08,3,2026-10-03,,"It's okay, a bit smaller than expected.",buyer
+KF101877,KF-10,5,2026-10-03,,Solid for the price. Would buy again.,buyer
+KF101878,KF-02,4,2026-10-03,,"Good quality, fits well.",buyer
+KF101909,KF-05,4,2026-10-03,,"Good quality, fits well.",buyer
+KF101929,KF-03,2,2026-10-04,物流太慢,Took almost a month to arrive.,buyer
+KF101962,KF-03,5,2026-10-04,,Exactly what I needed for my drawers.,buyer
+KF101976,KF-07,5,2026-10-04,,Exactly what I needed for my drawers.,buyer
+KF101980,KF-01,5,2026-10-04,,"Sturdy and lightweight, easy to assemble.",buyer
+KF102002,KF-07,3,2026-10-05,,"Does the job, packaging was dented.",buyer
+KF102006,KF-05,4,2026-10-05,,"Perfect size, arrived fast.",buyer
+KF102038,KF-02,5,2026-10-05,,"Good quality, fits well.",buyer
+KF102051,KF-03,5,2026-10-05,,"Sturdy and lightweight, easy to assemble.",buyer
+KF102062,KF-03,4,2026-10-06,,Works great in my kitchen.,buyer
+KF102091,KF-13,5,2026-10-06,,"Good quality, fits well.",buyer
+KF102103,KF-01,5,2026-10-06,,Exactly what I needed for my drawers.,buyer
+KF102110,KF-15,4,2026-10-06,,"Good quality, fits well.",buyer
+KF102112,KF-08,2,2026-10-06,物流太慢,Shipping was very slow.,buyer
+KF102343,KF-02,5,2026-10-10,,Exactly what I needed for my drawers.,buyer
+KF102369,KF-02,2,2026-10-10,到货破损,Arrived cracked.,buyer
+KF102387,KF-01,5,2026-10-10,,"Perfect size, arrived fast.",buyer
+KF102397,KF-01,5,2026-10-10,,Solid for the price. Would buy again.,buyer
+KF102409,KF-03,4,2026-10-10,,"Good quality, fits well.",buyer
+KF102416,KF-11,5,2026-10-10,,"Perfect size, arrived fast.",buyer
+KF102419,KF-02,3,2026-10-10,,"Does the job, packaging was dented.",buyer
+KF102428,KF-10,3,2026-10-11,,Decent but the plastic feels thin.,buyer
+KF102431,KF-11,5,2026-10-11,,Exactly what I needed for my drawers.,buyer
+KF102436,KF-11,3,2026-10-11,,"Does the job, packaging was dented.",buyer
+KF102454,KF-10,5,2026-10-11,,"Perfect size, arrived fast.",buyer
+KF102473,KF-02,5,2026-10-11,,"Perfect size, arrived fast.",buyer
+KF102485,KF-14,1,2026-10-11,到货破损,Arrived cracked.,buyer
+KF102507,KF-06,5,2026-10-12,,Solid for the price. Would buy again.,buyer
+KF102550,KF-03,4,2026-10-12,,Solid for the price. Would buy again.,buyer
+KF102565,KF-06,4,2026-10-13,,"Good quality, fits well.",buyer
+KF102601,KF-01,1,2026-10-13,质量问题,Broken after two weeks.,buyer
+KF102616,KF-04,5,2026-10-13,,"Good quality, fits well.",buyer
+KF102642,KF-10,2,2026-10-14,质量问题,"Feels flimsy, not worth the price.",buyer
+KF102677,KF-02,1,2026-10-14,尺寸/描述不符,Smaller than the listing says.,buyer
+KF102727,KF-14,5,2026-10-15,,Exactly what I needed for my drawers.,buyer
+KF102743,KF-09,4,2026-10-15,,"Good quality, fits well.",buyer
+KF102754,KF-02,2,2026-10-15,质量问题,"Feels flimsy, not worth the price.",buyer
+KF102762,KF-08,5,2026-10-15,,"Sturdy and lightweight, easy to assemble.",buyer
+KF102802,KF-06,5,2026-10-16,,"Good quality, fits well.",buyer
+KF102823,KF-03,3,2026-10-16,,"Does the job, packaging was dented.",buyer
+KF102849,KF-01,5,2026-10-17,,Exactly what I needed for my drawers.,buyer
+KF102871,KF-10,4,2026-10-17,,"Perfect size, arrived fast.",buyer
+KF102887,KF-10,5,2026-10-17,,"Sturdy and lightweight, easy to assemble.",buyer
+KF102903,KF-02,5,2026-10-17,,"Good quality, fits well.",buyer
+KF102922,KF-07,3,2026-10-18,,"It's okay, a bit smaller than expected.",buyer
+KF102928,KF-01,5,2026-10-18,,Works great in my kitchen.,buyer
+KF102937,KF-15,5,2026-10-18,,"Sturdy and lightweight, easy to assemble.",buyer
+KF102941,KF-07,5,2026-10-18,,Solid for the price. Would buy again.,buyer
+KF102950,KF-13,5,2026-10-18,,Solid for the price. Would buy again.,buyer
+KF102977,KF-15,5,2026-10-18,,Works great in my kitchen.,buyer
+KF103012,KF-10,4,2026-10-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF103023,KF-14,5,2026-10-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF103031,KF-10,4,2026-10-19,,"Sturdy and lightweight, easy to assemble.",buyer
+KF103054,KF-01,3,2026-10-20,,"Does the job, packaging was dented.",buyer
+KF103069,KF-04,5,2026-10-20,,"Perfect size, arrived fast.",buyer
+KF103072,KF-07,1,2026-10-20,到货破损,Box was crushed and one piece was broken.,buyer
+KF103090,KF-11,1,2026-10-20,配件缺失,Missing two pieces in the set.,buyer
+KF103098,KF-01,1,2026-10-20,到货破损,Arrived cracked.,buyer
+KF103119,KF-01,3,2026-10-21,,"Does the job, packaging was dented.",buyer
+KF103124,KF-02,5,2026-10-21,,Solid for the price. Would buy again.,buyer
+KF103183,KF-04,5,2026-10-22,,"Sturdy and lightweight, easy to assemble.",buyer
+KF103190,KF-04,3,2026-10-22,,"Does the job, packaging was dented.",buyer
+KF103192,KF-02,5,2026-10-22,,"Perfect size, arrived fast.",buyer
+KF103208,KF-08,5,2026-10-22,,Exactly what I needed for my drawers.,buyer
+KF103240,KF-01,4,2026-10-22,,Works great in my kitchen.,buyer
+KF103278,KF-10,5,2026-10-23,,Exactly what I needed for my drawers.,buyer
+KF103280,KF-03,5,2026-10-23,,Exactly what I needed for my drawers.,buyer
+KF103286,KF-15,5,2026-10-23,,"Perfect size, arrived fast.",buyer
+KF103318,KF-10,4,2026-10-23,,"Good quality, fits well.",buyer
+KF103333,KF-01,2,2026-10-23,物流太慢,Took almost a month to arrive.,buyer
+KF103380,KF-01,1,2026-10-24,到货破损,Arrived cracked.,buyer
+KF103386,KF-02,4,2026-10-24,,"Good quality, fits well.",buyer
+KF103388,KF-14,5,2026-10-24,,Exactly what I needed for my drawers.,buyer
+KF103408,KF-09,5,2026-10-24,,"Good quality, fits well.",buyer
+KF103426,KF-04,5,2026-10-25,,Works great in my kitchen.,buyer
+KF103465,KF-07,5,2026-10-25,,Works great in my kitchen.,buyer
+KF103471,KF-09,5,2026-10-25,,"Good quality, fits well.",buyer
+KF103476,KF-06,5,2026-10-25,,Solid for the price. Would buy again.,buyer
+KF103508,KF-13,5,2026-10-26,,Exactly what I needed for my drawers.,buyer
+KF103519,KF-10,4,2026-10-26,,"Perfect size, arrived fast.",buyer
+KF103530,KF-10,1,2026-10-26,质量问题,The plastic cracked on first use.,buyer
+KF103535,KF-03,5,2026-10-26,,Works great in my kitchen.,buyer
+KF103554,KF-07,5,2026-10-26,,Solid for the price. Would buy again.,buyer
+KF103562,KF-01,5,2026-10-26,,"Good quality, fits well.",buyer
+KF103593,KF-03,5,2026-10-27,,Exactly what I needed for my drawers.,buyer
+KF103598,KF-04,2,2026-10-27,买错/不想要,Not what I was looking for.,buyer
+KF103599,KF-03,3,2026-10-27,,Decent but the plastic feels thin.,buyer
+KF103662,KF-10,5,2026-10-28,,Works great in my kitchen.,buyer
+KF103673,KF-08,5,2026-10-28,,Works great in my kitchen.,buyer
+KF103691,KF-14,4,2026-10-28,,"Good quality, fits well.",buyer
+KF103697,KF-01,5,2026-10-28,,"Good quality, fits well.",buyer
+KF103705,KF-04,5,2026-10-28,,"Good quality, fits well.",buyer
+KF103725,KF-01,5,2026-10-29,,Works great in my kitchen.,buyer
+KF103732,KF-02,4,2026-10-29,,Works great in my kitchen.,buyer
+KF103749,KF-03,5,2026-10-29,,"Sturdy and lightweight, easy to assemble.",buyer
+KF103752,KF-01,4,2026-10-29,,Exactly what I needed for my drawers.,buyer
+KF103758,KF-02,5,2026-10-29,,Works great in my kitchen.,buyer
+KF103781,KF-03,5,2026-10-30,,Exactly what I needed for my drawers.,buyer
+KF103818,KF-09,1,2026-10-30,到货破损,Box was crushed and one piece was broken.,buyer
+KF103825,KF-13,4,2026-10-30,,"Good quality, fits well.",buyer
+KF103828,KF-07,3,2026-10-30,,"It's okay, a bit smaller than expected.",buyer
+KF103835,KF-01,5,2026-10-30,,"Good quality, fits well.",buyer
+KF103885,KF-03,5,2026-10-31,,Exactly what I needed for my drawers.,buyer
+KF103887,KF-07,5,2026-10-31,,Exactly what I needed for my drawers.,buyer
+KF103898,KF-06,4,2026-10-31,,"Perfect size, arrived fast.",buyer
+KF103903,KF-04,5,2026-10-31,,Exactly what I needed for my drawers.,buyer
+KF103940,KF-01,3,2026-11-01,,"Does the job, packaging was dented.",buyer
+KF103944,KF-14,3,2026-11-01,,"Does the job, packaging was dented.",buyer
+KF103991,KF-15,3,2026-11-01,,"It's okay, a bit smaller than expected.",buyer
+KF104013,KF-01,5,2026-11-02,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104028,KF-03,5,2026-11-02,,"Good quality, fits well.",buyer
+KF104069,KF-09,5,2026-11-02,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104072,KF-03,3,2026-11-02,,"It's okay, a bit smaller than expected.",buyer
+KF104101,KF-15,2,2026-11-03,尺寸/描述不符,Size does not match the description.,buyer
+KF104109,KF-03,5,2026-11-03,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104123,KF-09,4,2026-11-03,,Solid for the price. Would buy again.,buyer
+KF104130,KF-03,1,2026-11-03,配件缺失,Missing two pieces in the set.,buyer
+KF104131,KF-03,4,2026-11-03,,Solid for the price. Would buy again.,buyer
+KF104175,KF-02,5,2026-11-04,,"Perfect size, arrived fast.",buyer
+KF104184,KF-10,4,2026-11-04,,Works great in my kitchen.,buyer
+KF104214,KF-08,5,2026-11-05,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104305,KF-03,5,2026-11-06,,"Good quality, fits well.",buyer
+KF104338,KF-03,5,2026-11-06,,"Perfect size, arrived fast.",buyer
+KF104401,KF-03,4,2026-11-07,,Exactly what I needed for my drawers.,buyer
+KF104410,KF-14,3,2026-11-07,,"Does the job, packaging was dented.",buyer
+KF104420,KF-15,5,2026-11-07,,Solid for the price. Would buy again.,buyer
+KF104438,KF-11,4,2026-11-08,,"Good quality, fits well.",buyer
+KF104443,KF-03,4,2026-11-08,,"Good quality, fits well.",buyer
+KF104461,KF-08,1,2026-11-08,质量问题,Broken after two weeks.,buyer
+KF104478,KF-04,2,2026-11-08,质量问题,Broken after two weeks.,buyer
+KF104538,KF-13,1,2026-11-09,到货破损,Box was crushed and one piece was broken.,buyer
+KF104558,KF-11,5,2026-11-09,,"Good quality, fits well.",buyer
+KF104593,KF-15,5,2026-11-10,,"Perfect size, arrived fast.",buyer
+KF104601,KF-02,5,2026-11-10,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104618,KF-03,4,2026-11-10,,Exactly what I needed for my drawers.,buyer
+KF104634,KF-04,5,2026-11-10,,Exactly what I needed for my drawers.,buyer
+KF104686,KF-01,5,2026-11-11,,Works great in my kitchen.,buyer
+KF104706,KF-07,5,2026-11-12,,Exactly what I needed for my drawers.,buyer
+KF104718,KF-01,5,2026-11-12,,"Good quality, fits well.",buyer
+KF104730,KF-07,5,2026-11-12,,"Good quality, fits well.",buyer
+KF104796,KF-06,4,2026-11-13,,Solid for the price. Would buy again.,buyer
+KF104818,KF-07,4,2026-11-13,,Works great in my kitchen.,buyer
+KF104831,KF-03,2,2026-11-13,质量问题,Broken after two weeks.,buyer
+KF104855,KF-03,3,2026-11-14,,Decent but the plastic feels thin.,buyer
+KF104886,KF-03,5,2026-11-14,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104904,KF-07,5,2026-11-14,,Exactly what I needed for my drawers.,buyer
+KF104910,KF-09,3,2026-11-14,,Decent but the plastic feels thin.,buyer
+KF104942,KF-10,5,2026-11-15,,"Perfect size, arrived fast.",buyer
+KF104984,KF-01,5,2026-11-15,,"Sturdy and lightweight, easy to assemble.",buyer
+KF104998,KF-09,3,2026-11-15,,"It's okay, a bit smaller than expected.",buyer
+KF105010,KF-13,5,2026-11-16,,Works great in my kitchen.,buyer
+KF105064,KF-11,5,2026-11-16,,"Good quality, fits well.",buyer
+KF105097,KF-10,5,2026-11-17,,Exactly what I needed for my drawers.,buyer
+KF105098,KF-02,5,2026-11-17,,Works great in my kitchen.,buyer
+KF105100,KF-02,4,2026-11-17,,Solid for the price. Would buy again.,buyer
+KF105109,KF-02,5,2026-11-17,,"Good quality, fits well.",buyer
+KF105120,KF-01,5,2026-11-17,,"Sturdy and lightweight, easy to assemble.",buyer
+KF105144,KF-09,5,2026-11-18,,"Good quality, fits well.",buyer
+KF105149,KF-10,4,2026-11-18,,Works great in my kitchen.,buyer
+KF105153,KF-11,3,2026-11-18,,Decent but the plastic feels thin.,buyer
+KF105170,KF-09,5,2026-11-18,,Solid for the price. Would buy again.,buyer
+KF105213,KF-01,4,2026-11-19,,"Perfect size, arrived fast.",buyer
+KF105227,KF-01,5,2026-11-19,,Works great in my kitchen.,buyer
+KF105248,KF-04,3,2026-11-19,,"Does the job, packaging was dented.",buyer
+KF105258,KF-02,4,2026-11-19,,"Perfect size, arrived fast.",buyer
+KF105270,KF-15,4,2026-11-19,,Exactly what I needed for my drawers.,buyer
+KF105298,KF-03,4,2026-11-20,,Exactly what I needed for my drawers.,buyer
+KF105343,KF-06,5,2026-11-20,,"Good quality, fits well.",buyer
+KF105346,KF-08,2,2026-11-20,质量问题,"Feels flimsy, not worth the price.",buyer
+KF105370,KF-03,2,2026-11-21,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF105384,KF-07,4,2026-11-21,,"Sturdy and lightweight, easy to assemble.",buyer
+KF105395,KF-07,3,2026-11-21,,"Does the job, packaging was dented.",buyer
+KF105405,KF-09,5,2026-11-21,,"Good quality, fits well.",buyer
+KF105412,KF-01,5,2026-11-21,,"Sturdy and lightweight, easy to assemble.",buyer
+KF105425,KF-14,5,2026-11-21,,"Perfect size, arrived fast.",buyer
+KF105451,KF-04,2,2026-11-21,尺寸/描述不符,Smaller than the listing says.,buyer
+KF105464,KF-03,3,2026-11-21,,"Does the job, packaging was dented.",buyer
+KF105465,KF-02,3,2026-11-21,,"It's okay, a bit smaller than expected.",buyer
+KF105475,KF-09,5,2026-11-22,,Solid for the price. Would buy again.,buyer
+KF105477,KF-15,5,2026-11-22,,"Good quality, fits well.",buyer
+KF105497,KF-02,4,2026-11-22,,Solid for the price. Would buy again.,buyer
+KF105525,KF-08,2,2026-11-22,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF105531,KF-03,4,2026-11-22,,"Sturdy and lightweight, easy to assemble.",buyer
+KF105544,KF-09,5,2026-11-22,,Solid for the price. Would buy again.,buyer
+KF105552,KF-09,5,2026-11-22,,"Perfect size, arrived fast.",buyer
+KF105580,KF-07,5,2026-11-23,,"Good quality, fits well.",buyer
+KF105653,KF-14,4,2026-11-23,,Works great in my kitchen.,buyer
+KF105686,KF-06,1,2026-11-24,到货破损,Box was crushed and one piece was broken.,buyer
+KF105701,KF-03,1,2026-11-24,质量问题,"Feels flimsy, not worth the price.",buyer
+KF105743,KF-14,2,2026-11-24,到货破损,Arrived cracked.,buyer
+KF105752,KF-03,5,2026-11-24,,"Perfect size, arrived fast.",buyer
+KF105776,KF-13,5,2026-11-25,,Works great in my kitchen.,buyer
+KF105791,KF-07,5,2026-11-25,,"Sturdy and lightweight, easy to assemble.",buyer
+KF105812,KF-01,3,2026-11-25,,"Does the job, packaging was dented.",buyer
+KF105815,KF-03,5,2026-11-25,,"Perfect size, arrived fast.",buyer
+KF105852,KF-07,5,2026-11-26,,Exactly what I needed for my drawers.,buyer
+KF105874,KF-04,5,2026-11-26,,Solid for the price. Would buy again.,buyer
+KF105889,KF-07,5,2026-11-26,,Works great in my kitchen.,buyer
+KF105890,KF-07,2,2026-11-26,尺寸/描述不符,Size does not match the description.,buyer
+KF105916,KF-07,5,2026-11-26,,"Good quality, fits well.",buyer
+KF105922,KF-01,5,2026-11-26,,Exactly what I needed for my drawers.,buyer
+KF105924,KF-07,5,2026-11-26,,"Good quality, fits well.",buyer
+KF105939,KF-03,5,2026-11-26,,"Perfect size, arrived fast.",buyer
+KF105945,KF-07,4,2026-11-26,,"Good quality, fits well.",buyer
+KF105976,KF-02,2,2026-11-27,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF106049,KF-10,3,2026-11-27,,Decent but the plastic feels thin.,buyer
+KF106063,KF-03,5,2026-11-27,,Solid for the price. Would buy again.,buyer
+KF106076,KF-09,4,2026-11-27,,"Good quality, fits well.",buyer
+KF106132,KF-04,5,2026-11-27,,"Perfect size, arrived fast.",buyer
+KF106141,KF-02,5,2026-11-27,,Works great in my kitchen.,buyer
+KF106149,KF-02,5,2026-11-27,,"Perfect size, arrived fast.",buyer
+KF106150,KF-02,5,2026-11-27,,Solid for the price. Would buy again.,buyer
+KF106167,KF-01,5,2026-11-27,,"Good quality, fits well.",buyer
+KF106180,KF-03,4,2026-11-27,,"Sturdy and lightweight, easy to assemble.",buyer
+KF106185,KF-10,3,2026-11-27,,"It's okay, a bit smaller than expected.",buyer
+KF106214,KF-01,5,2026-11-27,,Works great in my kitchen.,buyer
+KF106236,KF-09,5,2026-11-27,,"Sturdy and lightweight, easy to assemble.",buyer
+KF106247,KF-02,3,2026-11-27,,"It's okay, a bit smaller than expected.",buyer
+KF106288,KF-10,3,2026-11-28,,"Does the job, packaging was dented.",buyer
+KF106296,KF-01,2,2026-11-28,质量问题,Broken after two weeks.,buyer
+KF106300,KF-01,2,2026-11-28,质量问题,The plastic cracked on first use.,buyer
+KF106315,KF-06,3,2026-11-28,,"It's okay, a bit smaller than expected.",buyer
+KF106339,KF-14,1,2026-11-28,到货破损,Arrived cracked.,buyer
+KF106369,KF-04,5,2026-11-28,,"Good quality, fits well.",buyer
+KF106420,KF-02,3,2026-11-28,,"Does the job, packaging was dented.",buyer
+KF106435,KF-09,2,2026-11-28,尺寸/描述不符,Smaller than the listing says.,buyer
+KF106450,KF-11,4,2026-11-28,,"Sturdy and lightweight, easy to assemble.",buyer
+KF106456,KF-03,3,2026-11-28,,Decent but the plastic feels thin.,buyer
+KF106540,KF-01,5,2026-11-29,,"Perfect size, arrived fast.",buyer
+KF106577,KF-02,5,2026-11-29,,Exactly what I needed for my drawers.,buyer
+KF106578,KF-03,4,2026-11-29,,"Good quality, fits well.",buyer
+KF106582,KF-03,5,2026-11-29,,"Perfect size, arrived fast.",buyer
+KF106592,KF-06,5,2026-11-29,,"Sturdy and lightweight, easy to assemble.",buyer
+KF106598,KF-09,5,2026-11-29,,Solid for the price. Would buy again.,buyer
+KF106617,KF-03,1,2026-11-29,配件缺失,Only got 3 of 4 pieces.,buyer
+KF106620,KF-11,5,2026-11-29,,"Good quality, fits well.",buyer
+KF106621,KF-15,5,2026-11-29,,"Perfect size, arrived fast.",buyer
+KF106683,KF-07,2,2026-11-29,尺寸/描述不符,Size does not match the description.,buyer
+KF106716,KF-03,4,2026-11-30,,Works great in my kitchen.,buyer
+KF106731,KF-01,5,2026-11-30,,"Perfect size, arrived fast.",buyer
+KF106736,KF-13,1,2026-11-30,到货破损,Arrived cracked.,buyer
+KF106776,KF-14,5,2026-11-30,,Works great in my kitchen.,buyer
+KF106806,KF-15,4,2026-11-30,,Solid for the price. Would buy again.,buyer
+KF106825,KF-14,5,2026-11-30,,"Good quality, fits well.",buyer
+KF106858,KF-03,5,2026-11-30,,Works great in my kitchen.,buyer
+KF106914,KF-01,5,2026-11-30,,Works great in my kitchen.,buyer
+KF107006,KF-10,5,2026-12-02,,Solid for the price. Would buy again.,buyer
+KF107009,KF-01,5,2026-12-02,,"Sturdy and lightweight, easy to assemble.",buyer
+KF107014,KF-01,5,2026-12-02,,Works great in my kitchen.,buyer
+KF107017,KF-11,5,2026-12-02,,"Sturdy and lightweight, easy to assemble.",buyer
+KF107064,KF-03,2,2026-12-02,配件缺失,Only got 3 of 4 pieces.,buyer
+KF107074,KF-07,5,2026-12-02,,"Perfect size, arrived fast.",buyer
+KF107085,KF-04,4,2026-12-03,,Exactly what I needed for my drawers.,buyer
+KF107086,KF-06,1,2026-12-03,质量问题,"Feels flimsy, not worth the price.",buyer
+KF107104,KF-03,1,2026-12-03,质量问题,"Feels flimsy, not worth the price.",buyer
+KF107114,KF-01,4,2026-12-03,,Exactly what I needed for my drawers.,buyer
+KF107120,KF-14,5,2026-12-03,,"Perfect size, arrived fast.",buyer
+KF107149,KF-10,5,2026-12-03,,Works great in my kitchen.,buyer
+KF107161,KF-15,5,2026-12-04,,Works great in my kitchen.,buyer
+KF107170,KF-14,5,2026-12-04,,"Sturdy and lightweight, easy to assemble.",buyer
+KF107195,KF-03,5,2026-12-04,,Solid for the price. Would buy again.,buyer
+KF107204,KF-14,5,2026-12-04,,"Perfect size, arrived fast.",buyer
+KF107208,KF-10,2,2026-12-04,质量问题,"Feels flimsy, not worth the price.",buyer
+KF107213,KF-07,5,2026-12-04,,"Good quality, fits well.",buyer
+KF107222,KF-07,1,2026-12-04,尺寸/描述不符,Photos make it look bigger than it is.,buyer
+KF107271,KF-04,4,2026-12-05,,"Perfect size, arrived fast.",buyer
+KF107290,KF-09,5,2026-12-05,,"Perfect size, arrived fast.",buyer
+KF107312,KF-09,3,2026-12-05,,"Does the job, packaging was dented.",buyer

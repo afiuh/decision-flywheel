@@ -101,7 +101,7 @@ def main() -> None:
         # 5) 变故（可选）
         if a.incident and not incident_done and r >= 3:
             append(d / "供应商记录.csv", [dict(date=today.isoformat(), contact="东莞A厂-李经理",
-                text="模具返修，春节前只接 3000 件以上，3000 以下排到 3 月 5 号以后；交期 45 天，单价按 3000 档 11.62 不变。")])
+                text="模具返修，春节前只接 3000 件以上，3000 以下排到 3 月 5 号以后；交期 45 天，单价按 3000 档 13.12 不变。")])
             extra.append("变故：东莞A改条款")
             incident_done = True
         print(f"[{dt.datetime.now():%H:%M:%S}] 第 {r}/{a.rounds} 轮：+{n} 单" + ("｜" + "｜".join(extra) if extra else ""), flush=True)

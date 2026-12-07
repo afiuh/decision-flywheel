@@ -1,0 +1,26 @@
+{
+  "name": "椰风小岛-选品与运营-第14期",
+  "kind": "instance",
+  "version": 1,
+  "generatedAt": "2026-12-06T02:12:42.988Z",
+  "note": "跨境电商小店（海口，3 人）的「选品与运营」，一个人兼：管 15 个在售 SKU 的进什么、每个备多少、定什么价、什么时候上、广告投多少、哪些货要清；亚马逊美国站为主，FBA + 一间海外仓，家居收纳小件，价格带 $9.9–24.9。：每一期在不超 8 万可动用现金、45 天备货窗口、181 天库龄三条硬约束下，交出一份能直接对 1688 下单的选品单（SKU / 数量 / 单价 / 最晚下单日 / 依据），并让每条建议都指得到 business-data 里的表名 + 列名，能被老员工逐行审、被新人照着做。",
+  "network": "椰风小岛",
+  "generators": {
+    "order": "order-v0",
+    "state": "state-v0",
+    "unlock": "unlock-v0",
+    "general-read": "general-read-v0",
+    "general-write": "general-write-v0",
+    "sandbox": "general-write-v0",
+    "compress": "compress-tools-v0",
+    "git": "git-tools-v0",
+    "delete": "delete-tools-v0",
+    "renderer": "renderer-tools-v0",
+    "network-read": "network-read-tools-v0",
+    "network-write": "network-write-tools-v0",
+    "automation": "automation-v0",
+    "prompt:identity": "identity-v0",
+    "prompt:notes": "notes-v0",
+    "prompt:index": "index-segment-v0"
+  }
+}

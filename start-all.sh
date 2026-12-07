@@ -76,8 +76,8 @@ while IFS= read -r dir; do
     SKIPPED+=("$name")
     continue
   fi
-  if [ -n "$port" ] && read_registry | awk -F'|' -v p="$port" -v d="$dir" '$3==p && $4=="running" && $2!=d {found=1} END {exit !found}'; then
-    echo "  [启动] $name → 端口 ${port} 已被其他实例占用 → 将自分配"
+  if [ -n "$port" ] && port_listening "$port"; then
+    echo "  [启动] $name → 端口 ${port} 已被监听 → 将自分配"
     port=""
   else
     echo "  [启动] $name → 端口 ${port:-（自分配）}（目录 $dir）"
